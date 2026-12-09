@@ -107,20 +107,25 @@
   var noises = [];
   function noiseCanvas(canvas, w, hgt, alpha) {
     canvas.width = w; canvas.height = hgt;
-    var ctx = canvas.getContext("2d"), id = ctx.createImageData(w, hgt);
-    noises.push(function () {
-      var d = id.data;
+    var ctx = canvas.getContext("2d"), frames = [], fi = 0;
+    for (var n = 0; n < 4; n++) {
+      var id = ctx.createImageData(w, hgt), d = id.data;
       for (var i = 0; i < d.length; i += 4) {
         var v = (Math.random() * 255) | 0;
         d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = alpha;
       }
-      ctx.putImageData(id, 0, 0);
-    });
+      frames.push(id);
+    }
+    ctx.putImageData(frames[0], 0, 0);
+    noises.push(function () { fi = (fi + 1) % frames.length; ctx.putImageData(frames[fi], 0, 0); });
   }
-  var heroVisible = true, lastN = 0;
+  var heroVisible = true, lastN = 0, noiseRunning = false;
+  var heroWake = [];
+  function startNoise() { if (!noiseRunning && !REDUCED && noises.length) { noiseRunning = true; requestAnimationFrame(noiseLoop); } }
+  heroWake.push(startNoise);
   function noiseLoop(t) {
-    if (heroVisible && t - lastN > 70) { lastN = t; noises.forEach(function (f) { f(); }); }
-    requestAnimationFrame(noiseLoop);
+    if (t - lastN > 90) { lastN = t; noises.forEach(function (f) { f(); }); }
+    if (heroVisible) requestAnimationFrame(noiseLoop); else noiseRunning = false;
   }
 
   /* ---------- a CCTV feed tile ---------- */
@@ -165,17 +170,25 @@
       return "M62 150 Q200 " + top + " 338 150 Q200 " + bot + " 62 150Z";
     }
     function draw() { var d = shape(open); lid.setAttribute("d", d); clip.setAttribute("d", d); }
+    var rect = null, running = false;
+    function invalidate() { rect = null; }
+    window.addEventListener("resize", invalidate, { passive: true });
+    window.addEventListener("scroll", invalidate, { passive: true });
     window.addEventListener("pointermove", function (e) {
-      var r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (!heroVisible) return;
+      var r = rect || (rect = svg.getBoundingClientRect()), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy) || 1, k = Math.min(1, dist / 500);
       target.x = dx / dist * 62 * k; target.y = dy / dist * 30 * k;
+      if (!running) { running = true; requestAnimationFrame(frame); }
     }, { passive: true });
     function frame() {
       cur.x += (target.x - cur.x) * .12; cur.y += (target.y - cur.y) * .12;
       iris.setAttribute("transform", "translate(" + cur.x.toFixed(2) + " " + cur.y.toFixed(2) + ")");
-      requestAnimationFrame(frame);
+      if (heroVisible && (Math.abs(target.x - cur.x) > .05 || Math.abs(target.y - cur.y) > .05)) requestAnimationFrame(frame);
+      else running = false;
     }
     function blink() {
+      if (!heroVisible || document.hidden) { setTimeout(blink, 2000); return; }
       var t = 0;
       (function step() {
         t += 1; open = t < 5 ? 1 - t / 5 : Math.min(1, (t - 5) / 6); draw();
@@ -184,8 +197,8 @@
       setTimeout(blink, 2600 + Math.random() * 4200);
     }
     // pupil dilates slowly
-    setInterval(function () { pupil.setAttribute("r", (13 + Math.random() * 7).toFixed(1)); }, 1800);
-    draw(); frame(); if (!REDUCED) setTimeout(blink, 1800);
+    setInterval(function () { if (heroVisible) pupil.setAttribute("r", (13 + Math.random() * 7).toFixed(1)); }, 1800);
+    draw(); if (!REDUCED) setTimeout(blink, 1800);
   }
 
   /* ---------- home hero ---------- */
@@ -220,16 +233,20 @@
     // full-hero noise
     var hn = $("#hero-noise");
     if (hn) noiseCanvas(hn, 480, 300, 255);
-    if (!REDUCED) requestAnimationFrame(noiseLoop);
+    startNoise();
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; }).observe($(".hero"));
+      new IntersectionObserver(function (es) {
+        heroVisible = es[0].isIntersecting;
+        $(".hero").classList.toggle("paused", !heroVisible);
+        if (heroVisible) heroWake.forEach(function (f) { f(); });
+      }).observe($(".hero"));
     }
 
     // motion tracking boxes + glitches
     var photoFeeds = $$(".feed", wall).filter(function (f) { return $("img", f); });
     function trackOne() {
       var f = photoFeeds[(Math.random() * photoFeeds.length) | 0], t = $(".track", f);
-      if (!t || f.offsetParent === null) return;
+      if (!heroVisible || document.hidden || !t || f.offsetParent === null) return;
       var w = 18 + Math.random() * 22, hh = w * (1 + Math.random() * .6);
       t.style.left = (10 + Math.random() * (80 - w)) + "%";
       t.style.top = (22 + Math.random() * (60 - hh / 2)) + "%";
@@ -239,6 +256,7 @@
       setTimeout(function () { t.classList.remove("on"); }, 1400 + Math.random() * 900);
     }
     function glitchOne() {
+      if (!heroVisible || document.hidden) return;
       var f = photoFeeds[(Math.random() * photoFeeds.length) | 0];
       f.classList.add("glitch");
       setTimeout(function () { f.classList.remove("glitch"); }, 90 + Math.random() * 120);
@@ -255,20 +273,27 @@
     var hero = $(".hero"), ret = $("#reticle");
     var subj = "Visitor " + pad((Math.random() * 9999) | 0, 4);
     if (ret && window.matchMedia("(pointer: fine)").matches) {
-      var rx = 0, ry = 0, tx = 0, ty = 0, live = false;
-      hero.addEventListener("pointermove", function (e) {
-        var r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
-        if (!live) { rx = tx; ry = ty; live = true; }
-        ret.classList.add("on");
-      });
-      hero.addEventListener("pointerleave", function () { ret.classList.remove("on"); });
+      var rx = 0, ry = 0, tx = 0, ty = 0, live = false, following = false, over = false;
       var lab = $("span", ret);
-      (function follow() {
+      lab.innerHTML = "<b>" + subj + "</b><br>Status: unverified<br><i></i>";
+      var coord = $("i", lab), lastTxt = "";
+      coord.style.fontStyle = "normal";
+      hero.addEventListener("pointermove", function (e) {
+        // the hero sits at the top of the page, so page coordinates minus scroll are enough
+        tx = e.clientX; ty = e.clientY + window.scrollY - hero.offsetTop;
+        if (!live) { rx = tx; ry = ty; live = true; }
+        if (!over) { over = true; ret.classList.add("on"); }
+        if (!following) { following = true; requestAnimationFrame(follow); }
+      }, { passive: true });
+      hero.addEventListener("pointerleave", function () { over = false; ret.classList.remove("on"); });
+      function follow() {
         rx += (tx - rx) * .18; ry += (ty - ry) * .18;
-        ret.style.transform = "translate(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px)";
-        lab.innerHTML = "<b>" + subj + "</b><br>Status: unverified<br>X " + pad(Math.round(rx), 4) + " · Y " + pad(Math.round(ry), 4);
-        requestAnimationFrame(follow);
-      })();
+        ret.style.transform = "translate3d(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px,0)";
+        var txt = "X " + pad(Math.round(rx), 4) + " · Y " + pad(Math.round(ry), 4);
+        if (txt !== lastTxt) { coord.textContent = txt; lastTxt = txt; }
+        if (over && (Math.abs(tx - rx) > .3 || Math.abs(ty - ry) > .3)) requestAnimationFrame(follow);
+        else following = false;
+      }
     }
   }
 
@@ -499,16 +524,18 @@
     var draw = $("#sr-draw", ring), dot = $("#sr-dot", ring), big = $("#sr-big", ring), nodes = $$(".sr-node", ring), counter = $("#story-n");
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    var lastP = -1;
     function update() {
       var r = story.getBoundingClientRect(), vh = window.innerHeight;
       var p = clamp(-r.top / (r.height - vh), 0, 1);
+      if (p === lastP && (p === 0 || p === 1)) return;
+      lastP = p;
       var pos = p * (S - 1), cur = Math.round(pos);
       steps.forEach(function (s, i) {
         var d = pos - i, ad = Math.abs(d);
         var o = clamp(1 - (ad - .18) / .3, 0, 1);
         s.style.opacity = o.toFixed(3);
         s.style.transform = "translateY(calc(-50% + " + (-d * 70).toFixed(1) + "px)) scale(" + (1 - Math.min(ad, 1) * .04).toFixed(3) + ")";
-        s.style.filter = ad > .2 ? "blur(" + Math.min(6, (ad - .2) * 12).toFixed(1) + "px)" : "none";
         s.style.visibility = o > 0 ? "visible" : "hidden";
         var io = clamp(1.15 - ad * 1.3, 0, 1);
         imgs[i].style.opacity = io.toFixed(3);
@@ -659,6 +686,13 @@
     $("#p-next").innerHTML =
       (prev ? '<a href="' + pageHref(prev) + '"><div class="label">&larr; Page ' + pad(pi) + '</div><h3>' + prev.q + '</h3></a>' : '<a href="' + ROOT + 'index.html#loop"><div class="label">&larr; Back</div><h3>The loop</h3></a>') +
       (next ? '<a href="' + pageHref(next) + '"><div class="label">Page ' + pad(pi + 2) + ' &rarr;</div><h3>' + next.q + '</h3></a>' : '<a href="' + ROOT + 'index.html#quiz"><div class="label">Finish &rarr;</div><h3>Take the quiz</h3></a>');
+  }
+
+  /* ---------- pause looping SVG/CSS animations while off screen ---------- */
+  if ("IntersectionObserver" in window) {
+    $$("#loop, .p-hero").forEach(function (el) {
+      new IntersectionObserver(function (es) { el.classList.toggle("paused", !es[0].isIntersecting); }).observe(el);
+    });
   }
 
   /* ---------- reveal on scroll ---------- */
