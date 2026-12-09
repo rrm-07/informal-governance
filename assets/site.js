@@ -1,0 +1,673 @@
+/* Informal Governance — shared script.
+   Content for the five pages lives in PAGES below; edit it here and the
+   home index, the loop, the page headers and the prev/next links all follow. */
+
+(function () {
+  "use strict";
+
+  var ROOT = document.body.getAttribute("data-root") || "";
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function img(id, w, h) {
+    return "https://static.wixstatic.com/media/" + id + "/v1/fill/w_" + w + ",h_" + h + ",al_c,q_80,enc_auto/f.jpg";
+  }
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function h(tag, attrs, html) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function pad(n, l) { n = String(n); while (n.length < (l || 2)) n = "0" + n; return n; }
+
+  var IMG = {
+    budapest: "5970d7_da5c58dc28eb4adf8d548ce391222206~mv2.jpg",
+    belgrade: "0eb1fd_e7fcc144b6f8481d8ecde811625fe399~mv2.jpg",
+    camera: "0eb1fd_8e154d9d19c04bcfbc50fa2388625e81~mv2.jpg",
+    slavija: "0eb1fd_c70e9f43b2b74bc5aa7f7fb3809a91c6~mv2.jpg",
+    baku: "0eb1fd_a85a079ae5594a85899c0e4a8ad9ac52~mv2.jpg",
+    strasbourg: "0eb1fd_6e0d07f0557d4957a84f23188ba844e2~mv2.jpg"
+  };
+
+  var PAGES = [
+    { id: "who-pays", q: "Who pays", title: "Corruption funds propaganda", line: "Informal money funds propaganda.",
+      focus: "State media funding and party-run online networks", countries: "Hungary, Serbia", level: "National",
+      author: "Ruby Leng", status: "Draft", img: IMG.belgrade, cam: "CAM 02", loc: "Belgrade · National Assembly", coords: "44.812N 20.466E" },
+    { id: "who-buys-the-tools", q: "Who buys the tools", title: "Secret deals for surveillance", line: "Secret deals equip the state for surveillance.",
+      focus: "Public procurement and security services", countries: "Serbia, Poland", level: "National",
+      author: "Kira Li", status: "Draft", img: IMG.camera, cam: "CAM 04", loc: "Street · Unlisted", coords: "--.---N --.---E" },
+    { id: "who-gets-watched", q: "Who gets watched", title: "Surveillance of watchdogs", line: "Journalists and watchdogs are monitored.",
+      focus: "Journalists and civil society", countries: "Hungary, Serbia", level: "Individual",
+      author: "Denise Abdymomunova", status: "Draft", img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq", coords: "44.803N 20.467E" },
+    { id: "who-gets-jailed", q: "Who gets jailed", title: "The law as a weapon", line: "The law is used as a weapon against critics.",
+      focus: "Courts and prosecution", countries: "Azerbaijan", level: "National",
+      author: "Robert Marin", status: "Draft", img: IMG.baku, cam: "CAM 06", loc: "Baku", coords: "40.409N 49.867E" },
+    { id: "who-gets-bought-abroad", q: "Who gets bought abroad", title: "Strategic corruption", line: "Strategic corruption reaches into Europe.",
+      focus: "Foreign influence, with EU recipients", countries: "Azerbaijan, Moldova, Romania", level: "Transnational",
+      author: "Eva Vidyaeva", status: "Draft", img: IMG.strasbourg, cam: "CAM 07", loc: "Strasbourg · Palais de l'Europe", coords: "48.594N 7.774E" }
+  ];
+  function pageHref(p) { return ROOT + "pages/" + p.id + ".html"; }
+
+  /* ---------- header + footer ---------- */
+  var here = document.body.getAttribute("data-nav") || "";
+  var head = h("header", { class: "site-head" },
+    '<div class="wrap">' +
+      '<a class="brand" href="' + ROOT + 'index.html">' +
+        '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 Q12 2 23 12 Q12 22 1 12Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="3.6" fill="#e5484d"/></svg>' +
+        '<span>Informal Governance</span></a>' +
+      '<span class="rec"><i></i>REC <span data-session>00:00:00</span></span>' +
+      '<button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>' +
+      '<nav class="nav" id="nav">' +
+        '<a href="' + ROOT + 'index.html#pages">Pages</a>' +
+        '<a href="' + ROOT + 'index.html#loop">The loop</a>' +
+        '<a href="' + ROOT + 'index.html#quiz">Quiz</a>' +
+        '<a href="' + ROOT + 'about.html"' + (here === "about" ? ' aria-current="page"' : "") + '>About</a>' +
+      '</nav>' +
+    '</div>');
+  document.body.insertBefore(head, document.body.firstChild);
+  document.body.insertBefore(h("div", { class: "rails", "aria-hidden": "true" }), head);
+
+  var btn = $(".menu-btn", head), nav = $("#nav", head);
+  btn.addEventListener("click", function () {
+    var open = nav.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open);
+    btn.textContent = open ? "Close" : "Menu";
+  });
+  $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); btn.textContent = "Menu"; }); });
+
+  function onScroll() { head.classList.toggle("solid", window.scrollY > 40 || !document.querySelector(".hero, .p-hero")); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  var foot = h("footer", { class: "site-foot" },
+    '<div class="wrap">' +
+      '<div class="cols">' +
+        '<div><h5>The project</h5><p>A group research project for SESS0002 Governance and Corruption at the UCL School of Slavonic and East European Studies. Open sources only.</p></div>' +
+        '<div><h5>Pages</h5><ul>' + PAGES.map(function (p, i) { return '<li><a href="' + pageHref(p) + '">' + pad(i + 1) + ' &nbsp;' + p.q + '</a></li>'; }).join("") + '</ul></div>' +
+        '<div><h5>Contributors</h5><ul>' + PAGES.map(function (p) { return "<li>" + p.author + "</li>"; }).join("") + '</ul></div>' +
+      '</div>' +
+      '<div class="base"><span>Photographs: Wikimedia Commons · <a href="' + ROOT + 'about.html#credits">credits</a></span><span>Page allocations and titles are provisional</span></div>' +
+    '</div>');
+  document.body.appendChild(foot);
+
+  /* ---------- clocks ---------- */
+  var t0 = Date.now();
+  function tick() {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    var sess = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+    $$("[data-session]").forEach(function (e) { e.textContent = sess; });
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    $$("[data-clock]").forEach(function (e) { e.textContent = stamp; });
+    $$("[data-time]").forEach(function (e) { e.textContent = stamp.slice(11); });
+  }
+  setInterval(tick, 1000); tick();
+
+  /* ---------- noise canvases ---------- */
+  var noises = [];
+  function noiseCanvas(canvas, w, hgt, alpha) {
+    canvas.width = w; canvas.height = hgt;
+    var ctx = canvas.getContext("2d"), id = ctx.createImageData(w, hgt);
+    noises.push(function () {
+      var d = id.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = alpha;
+      }
+      ctx.putImageData(id, 0, 0);
+    });
+  }
+  var heroVisible = true, lastN = 0;
+  function noiseLoop(t) {
+    if (heroVisible && t - lastN > 70) { lastN = t; noises.forEach(function (f) { f(); }); }
+    requestAnimationFrame(noiseLoop);
+  }
+
+  /* ---------- a CCTV feed tile ---------- */
+  function feed(o) {
+    var f = h("div", { class: "feed" + (o.kind ? " " + o.kind : "") });
+    if (o.img) f.appendChild(h("img", { src: img(o.img, o.w || 900, o.h || 620), alt: "", loading: o.lazy ? "lazy" : "eager", decoding: "async" }));
+    f.appendChild(h("div", { class: "hud t" }, "<span>" + o.cam + "</span><span class=\"r\">REC</span>"));
+    f.appendChild(h("div", { class: "hud b" }, "<span>" + o.loc + "</span><span " + (o.full ? "data-clock" : "data-time") + "></span>"));
+    if (o.img) f.appendChild(h("div", { class: "track" }));
+    return f;
+  }
+
+  /* ---------- the eye ---------- */
+  function eye() {
+    var f = h("div", { class: "feed eye" });
+    var ticks = "";
+    for (var i = 0; i < 60; i++) {
+      var a = i / 60 * Math.PI * 2, m = i % 15 === 0, r1 = m ? 118 : 122, r2 = 130;
+      ticks += '<line class="tick' + (m ? " m" : "") + '" x1="' + (200 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (150 + Math.sin(a) * r1).toFixed(1) +
+        '" x2="' + (200 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (150 + Math.sin(a) * r2).toFixed(1) + '"/>';
+    }
+    f.innerHTML =
+      '<svg viewBox="0 0 400 300" aria-hidden="true">' +
+        '<defs><clipPath id="eyeclip"><path id="eyeclipP"/></clipPath></defs>' +
+        '<g class="spin"><circle class="ring" cx="200" cy="150" r="130" stroke-dasharray="2 7"/>' + ticks + '</g>' +
+        '<g class="spin2"><circle class="ring" cx="200" cy="150" r="108" stroke-dasharray="40 10 4 10"/></g>' +
+        '<path class="lid" id="eyelid"/>' +
+        '<g clip-path="url(#eyeclip)"><g id="iris">' +
+          '<circle class="iris2" cx="200" cy="150" r="38"/><circle class="iris" cx="200" cy="150" r="44"/>' +
+          '<circle class="pupil" id="pupil" cx="200" cy="150" r="16"/><circle cx="207" cy="143" r="4" fill="#fff" opacity=".85"/>' +
+        '</g></g>' +
+      '</svg>' +
+      '<div class="hud t"><span>CAM 03 · Observer</span><span class="r">LIVE</span></div>' +
+      '<div class="hud b"><span>Subject: you</span><span data-time></span></div>';
+    return f;
+  }
+  function runEye(root) {
+    var lid = $("#eyelid", root), clip = $("#eyeclipP", root), iris = $("#iris", root), pupil = $("#pupil", root), svg = $("svg", root);
+    var open = 1, target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+    function shape(o) {
+      var top = 150 - 92 * o, bot = 150 + 92 * o;
+      return "M62 150 Q200 " + top + " 338 150 Q200 " + bot + " 62 150Z";
+    }
+    function draw() { var d = shape(open); lid.setAttribute("d", d); clip.setAttribute("d", d); }
+    window.addEventListener("pointermove", function (e) {
+      var r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy) || 1, k = Math.min(1, dist / 500);
+      target.x = dx / dist * 62 * k; target.y = dy / dist * 30 * k;
+    }, { passive: true });
+    function frame() {
+      cur.x += (target.x - cur.x) * .12; cur.y += (target.y - cur.y) * .12;
+      iris.setAttribute("transform", "translate(" + cur.x.toFixed(2) + " " + cur.y.toFixed(2) + ")");
+      requestAnimationFrame(frame);
+    }
+    function blink() {
+      var t = 0;
+      (function step() {
+        t += 1; open = t < 5 ? 1 - t / 5 : Math.min(1, (t - 5) / 6); draw();
+        if (t < 11) requestAnimationFrame(step);
+      })();
+      setTimeout(blink, 2600 + Math.random() * 4200);
+    }
+    // pupil dilates slowly
+    setInterval(function () { pupil.setAttribute("r", (13 + Math.random() * 7).toFixed(1)); }, 1800);
+    draw(); frame(); if (!REDUCED) setTimeout(blink, 1800);
+  }
+
+  /* ---------- home hero ---------- */
+  var wall = $("#wall");
+  if (wall) {
+    var FEEDS = [
+      { img: IMG.budapest, cam: "CAM 01", loc: "Budapest · Parliament" },
+      { img: IMG.belgrade, cam: "CAM 02", loc: "Belgrade · Assembly" },
+      "eye",
+      { img: IMG.camera, cam: "CAM 04", loc: "Street · Unlisted" },
+      { img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq" },
+      { img: IMG.baku, cam: "CAM 06", loc: "Baku" },
+      { img: IMG.strasbourg, cam: "CAM 07", loc: "Strasbourg · CoE" },
+      { cam: "CAM 08", loc: "Chișinău", kind: "lost" }
+    ];
+    FEEDS.forEach(function (o) {
+      var f = o === "eye" ? eye() : feed(o);
+      if (o.kind === "lost") {
+        var c = h("canvas", { class: "static" }); f.appendChild(c); noiseCanvas(c, 96, 64, 255);
+        f.appendChild(h("div", { class: "lostmsg" }, "NO SIGNAL"));
+      }
+      wall.appendChild(f);
+    });
+    runEye(wall);
+
+    // power on one by one
+    $$(".feed", wall).forEach(function (f, i) {
+      if (REDUCED) { f.style.opacity = 1; return; }
+      setTimeout(function () { f.classList.add("on"); }, 120 + i * 110 + Math.random() * 80);
+    });
+
+    // full-hero noise
+    var hn = $("#hero-noise");
+    if (hn) noiseCanvas(hn, 480, 300, 255);
+    if (!REDUCED) requestAnimationFrame(noiseLoop);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; }).observe($(".hero"));
+    }
+
+    // motion tracking boxes + glitches
+    var photoFeeds = $$(".feed", wall).filter(function (f) { return $("img", f); });
+    function trackOne() {
+      var f = photoFeeds[(Math.random() * photoFeeds.length) | 0], t = $(".track", f);
+      if (!t || f.offsetParent === null) return;
+      var w = 18 + Math.random() * 22, hh = w * (1 + Math.random() * .6);
+      t.style.left = (10 + Math.random() * (80 - w)) + "%";
+      t.style.top = (22 + Math.random() * (60 - hh / 2)) + "%";
+      t.style.width = w + "%"; t.style.height = hh * .6 + "%";
+      t.setAttribute("data-l", "ID " + pad((Math.random() * 9999) | 0, 4) + " · MATCH " + (61 + ((Math.random() * 38) | 0)) + "%");
+      t.classList.add("on");
+      setTimeout(function () { t.classList.remove("on"); }, 1400 + Math.random() * 900);
+    }
+    function glitchOne() {
+      var f = photoFeeds[(Math.random() * photoFeeds.length) | 0];
+      f.classList.add("glitch");
+      setTimeout(function () { f.classList.remove("glitch"); }, 90 + Math.random() * 120);
+    }
+    if (!REDUCED) {
+      setTimeout(function () { setInterval(trackOne, 1300); setInterval(glitchOne, 2300); }, 1400);
+      // CAM 08 flickers between lost and a dark frame
+      var lost = $(".feed.lost", wall); if (lost) lost.classList.add("lost");
+    } else {
+      var l2 = $(".feed.lost", wall); if (l2) l2.classList.add("lost");
+    }
+
+    // reticle that follows the visitor
+    var hero = $(".hero"), ret = $("#reticle");
+    var subj = "Visitor " + pad((Math.random() * 9999) | 0, 4);
+    if (ret && window.matchMedia("(pointer: fine)").matches) {
+      var rx = 0, ry = 0, tx = 0, ty = 0, live = false;
+      hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+        if (!live) { rx = tx; ry = ty; live = true; }
+        ret.classList.add("on");
+      });
+      hero.addEventListener("pointerleave", function () { ret.classList.remove("on"); });
+      var lab = $("span", ret);
+      (function follow() {
+        rx += (tx - rx) * .18; ry += (ty - ry) * .18;
+        ret.style.transform = "translate(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px)";
+        lab.innerHTML = "<b>" + subj + "</b><br>Status: unverified<br>X " + pad(Math.round(rx), 4) + " · Y " + pad(Math.round(ry), 4);
+        requestAnimationFrame(follow);
+      })();
+    }
+  }
+
+  /* ---------- home: numbered index ---------- */
+  var idx = $("#index");
+  if (idx) {
+    idx.innerHTML = PAGES.map(function (p, i) {
+      return '<li class="rv"><a href="' + pageHref(p) + '">' +
+        '<span class="n">' + pad(i + 1) + '</span>' +
+        '<span class="t"><h3>' + p.q + '</h3><p>' + p.line + '</p></span>' +
+        '<dl><dt>Cases</dt><dd>' + p.countries + '</dd><dt>Level</dt><dd>' + p.level + '</dd><dt>By</dt><dd>' + p.author + '</dd><dt>Status</dt><dd class="st">' + p.status + '</dd></dl>' +
+        '<span class="go" aria-hidden="true">&rarr;</span>' +
+        '<span class="thumb" data-cam="' + p.cam + ' · ' + p.loc + '"><img src="' + img(p.img, 440, 276) + '" alt="" loading="lazy"></span>' +
+      '</a></li>';
+    }).join("");
+  }
+
+  /* ---------- home: the loop, as a small network ----------
+     Pages sit on the inner ring; EVIDENCE nodes sit outside and link to the pages
+     that use them. deg is the position on the outer ring (270 = top). */
+  var EVIDENCE = [
+    { name: "State advertising", deg: 292, pages: [1], c: ["Hungary"],
+      text: "State advertising money steered to government-friendly media in Hungary.",
+      src: "Polyák (2019); EDP complaint to the European Commission" },
+    { name: "Troll networks", deg: 243, pages: [1, 5], c: ["Serbia", "Moldova"],
+      text: "Party-run online networks in Serbia, and a Russian-funded pay-to-post network in Moldova.",
+      src: "Stanford Internet Observatory (2020); BBC (2025)", url: "https://cyber.fsi.stanford.edu/io" },
+    { name: "TikTok campaign", deg: 214, pages: [5, 1], c: ["Romania"],
+      text: "A paid influencer campaign on TikTok around Romania's 2024 presidential election.",
+      src: "Snoop (2024), via Euronews", url: "https://www.euronews.com/" },
+    { name: "Laundromat", deg: 186, pages: [5], c: ["Azerbaijan"],
+      text: "A $2.9 billion scheme that moved money to European politicians and lobbyists.",
+      src: "OCCRP (2017)", url: "https://www.occrp.org/" },
+    { name: "Caviar diplomacy", deg: 158, pages: [5, 4], c: ["Azerbaijan"],
+      text: "Gifts and lobbying that quietened the Council of Europe on Azerbaijan, while critics were jailed at home.",
+      src: "European Stability Initiative (2012)", url: "https://www.esiweb.org/" },
+    { name: "Jailed journalists", deg: 118, pages: [4], c: ["Azerbaijan"],
+      text: "Eight journalists given lengthy jail terms in Azerbaijan.",
+      src: "CPJ (2025)", url: "https://cpj.org/" },
+    { name: "Self-censorship", deg: 76, pages: [3], c: ["Hungary"],
+      text: "Journalists in Hungary and the region who cut their own stories before anyone else has to.",
+      src: "Schimpfössl & Yablokov (2020)" },
+    { name: "Pegasus spyware", deg: 26, pages: [2, 3, 4], c: ["Poland", "Hungary", "Serbia", "Azerbaijan"],
+      text: "Bought by the state in Poland, aimed at journalists in Hungary and Serbia, and used on Khadija Ismayilova in Azerbaijan.",
+      src: "Al Jazeera (2026); Direkt36 (2021); Amnesty (2024); Forbidden Stories (2021)", url: "https://forbiddenstories.org/" },
+    { name: "Chinese cameras", deg: 334, pages: [2], c: ["Serbia"],
+      text: "Leaked files on Serbia's quiet expansion of Chinese-made surveillance.",
+      src: "RFE/RL (2025)", url: "https://www.rferl.org/" }
+  ];
+
+  var loopSvg = $("#loop-svg");
+  if (loopSvg) {
+    var C = 300, R = 172, RE = 282, NR = 26, N = PAGES.length, svg = "";
+    var PDEG = PAGES.map(function (_, i) { return 270 + i * 72; });
+    function pt(deg, r) { var a = deg * Math.PI / 180; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; }
+    function f1(n) { return n.toFixed(1); }
+
+    svg += '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>';
+    svg += '<circle class="orbit" cx="' + C + '" cy="' + C + '" r="' + RE + '"/>';
+    svg += '<circle class="flow" cx="' + C + '" cy="' + C + '" r="' + R + '"/>';
+
+    // evidence -> page links (curves bowed toward the centre)
+    EVIDENCE.forEach(function (e, ei) {
+      var a = pt(e.deg, RE);
+      e.pages.forEach(function (pn) {
+        var b = pt(PDEG[pn - 1], R), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        var cx = mx + (C - mx) * .35, cy = my + (C - my) * .35;
+        svg += '<path class="edge" data-e="' + ei + '" data-p="' + (pn - 1) + '" d="M' + f1(a[0]) + " " + f1(a[1]) + " Q" + f1(cx) + " " + f1(cy) + " " + f1(b[0]) + " " + f1(b[1]) + '"/>';
+      });
+    });
+    // the loop itself
+    var gap = (NR + 8) / R * 180 / Math.PI;
+    for (var i = 0; i < N; i++) {
+      var p1 = pt(PDEG[i] + gap, R), p2 = pt(PDEG[i] + 72 - gap, R);
+      svg += '<path class="arc" data-i="' + i + '" marker-end="url(#ah)" d="M' + f1(p1[0]) + " " + f1(p1[1]) + " A" + R + " " + R + " 0 0 1 " + f1(p2[0]) + " " + f1(p2[1]) + '"/>';
+    }
+    svg += '<text class="core1" x="' + C + '" y="' + (C + 14) + '"><tspan class="r">&#8644;</tspan></text>';
+
+    function label(x, y, deg, text, cls, big) {
+      var cos = Math.cos(deg * Math.PI / 180), sin = Math.sin(deg * Math.PI / 180);
+      var anchor = big || Math.abs(cos) < .25 ? "middle" : (cos > 0 ? "start" : "end");
+      var words = text.split(" "), lines = [text];
+      if (text.length > 12) { var cut = Math.ceil(words.length / 2); lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")]; }
+      var lh = big ? 20 : 21, y0 = big ? y + 5 - (lines.length - 1) * lh / 2 : y + (sin < -.6 ? -(lines.length - 1) * lh : sin > .6 ? 10 : 4 - (lines.length - 1) * lh / 2);
+      return '<text class="' + cls + '" x="' + f1(x) + '" y="' + f1(y0) + '" text-anchor="' + anchor + '">' +
+        lines.map(function (s, k) { return '<tspan x="' + f1(x) + '" dy="' + (k ? lh : 0) + '">' + s + '</tspan>'; }).join("") + '</text>';
+    }
+    EVIDENCE.forEach(function (e, ei) {
+      var c = pt(e.deg, RE), l = pt(e.deg, RE + 20);
+      svg += '<g class="ev" tabindex="0" role="button" data-e="' + ei + '" aria-label="' + e.name + '">' +
+        '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="9"/>' + label(l[0], l[1], e.deg, e.name, "evl") + '</g>';
+    });
+    PAGES.forEach(function (p, i) {
+      var c = pt(PDEG[i], R), l = pt(PDEG[i], R - 46 - Math.abs(Math.cos(PDEG[i] * Math.PI / 180)) * 40);
+      svg += '<g class="node" tabindex="0" role="button" data-i="' + i + '" aria-label="Page ' + (i + 1) + ': ' + p.q + '">' +
+        '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + NR + '"/>' +
+        '<text class="num" x="' + f1(c[0]) + '" y="' + f1(c[1] + 6) + '" text-anchor="middle">' + pad(i + 1) + '</text>' +
+        label(l[0], l[1], PDEG[i] + 180, p.q, "pl", true) + '</g>';
+    });
+    loopSvg.innerHTML = svg;
+    if (window.matchMedia("(max-width: 700px)").matches) loopSvg.setAttribute("viewBox", "-10 -10 620 620");
+
+    // country filter
+    var COUNTRIES = ["Hungary", "Serbia", "Poland", "Azerbaijan", "Moldova", "Romania"], country = null;
+    var fl = $("#loop-filters");
+    fl.innerHTML = '<span class="label">Filter</span><button data-c="" aria-pressed="true">All</button>' +
+      COUNTRIES.map(function (c) { return '<button data-c="' + c + '" aria-pressed="false">' + c + '</button>'; }).join("");
+
+    var det = $("#loop-detail"), sel = { t: "p", i: 0 }, auto = true;
+    function pageHas(i, c) { return PAGES[i].countries.indexOf(c) > -1; }
+
+    function paint() {
+      var linkedP = {}, linkedE = {};
+      if (sel.t === "p") {
+        linkedP[sel.i] = 1; linkedP[(sel.i + 1) % N] = 1; linkedP[(sel.i + N - 1) % N] = 1;
+        EVIDENCE.forEach(function (e, ei) { if (e.pages.indexOf(sel.i + 1) > -1) linkedE[ei] = 1; });
+      } else {
+        linkedE[sel.i] = 1;
+        EVIDENCE[sel.i].pages.forEach(function (pn) { linkedP[pn - 1] = 1; });
+      }
+      $$(".node", loopSvg).forEach(function (n) {
+        var i = +n.getAttribute("data-i"), out = country && !pageHas(i, country);
+        n.classList.toggle("on", sel.t === "p" && sel.i === i);
+        n.classList.toggle("dim", country ? !!out : !linkedP[i]);
+      });
+      $$(".ev", loopSvg).forEach(function (n) {
+        var i = +n.getAttribute("data-e"), out = country && EVIDENCE[i].c.indexOf(country) < 0;
+        n.classList.toggle("on", sel.t === "e" && sel.i === i);
+        n.classList.toggle("dim", country ? !!out : !linkedE[i]);
+      });
+      $$(".edge", loopSvg).forEach(function (ed) {
+        var e = +ed.getAttribute("data-e"), p = +ed.getAttribute("data-p");
+        var hot = sel.t === "e" ? e === sel.i : p === sel.i;
+        var out = country && (EVIDENCE[e].c.indexOf(country) < 0 || !pageHas(p, country));
+        ed.classList.toggle("hot", hot && !out);
+        ed.classList.toggle("dim", !!out);
+      });
+      $$(".arc", loopSvg).forEach(function (a) {
+        var i = +a.getAttribute("data-i");
+        a.classList.toggle("hot", sel.t === "p" && (i === sel.i || (i + 1) % N === sel.i));
+      });
+    }
+
+    function chip(t, i) {
+      var name = t === "p" ? pad(i + 1) + " " + PAGES[i].q : EVIDENCE[i].name;
+      return '<button class="chip" data-t="' + t + '" data-i="' + i + '">' + name + '</button>';
+    }
+    function detail() {
+      var html;
+      if (sel.t === "p") {
+        var p = PAGES[sel.i], ev = [];
+        EVIDENCE.forEach(function (e, ei) { if (e.pages.indexOf(sel.i + 1) > -1) ev.push(chip("e", ei)); });
+        html =
+          '<div class="ld-top label"><span><b>Page ' + pad(sel.i + 1) + '</b> / ' + pad(N) + '</span><span class="loop-steps"><button data-d="-1">&larr; prev</button><button data-d="1">next &rarr;</button></span></div>' +
+          '<h3>' + p.q + '</h3><p class="ld-line">' + p.line + ' ' + p.focus + '.</p>' +
+          '<table><tr><th>Cases</th><td>' + p.countries + '</td></tr><tr><th>Level</th><td>' + p.level + '</td></tr>' +
+          '<tr><th>Evidence</th><td class="chips">' + ev.join("") + '</td></tr>' +
+          '<tr><th>Feeds into</th><td class="chips">' + chip("p", (sel.i + 1) % N) + '</td></tr></table>' +
+          '<a class="textlink" href="' + pageHref(p) + '">Open page ' + pad(sel.i + 1) + ' &rarr;</a>';
+      } else {
+        var e = EVIDENCE[sel.i];
+        html =
+          '<div class="ld-top label"><span><b>Evidence</b></span><span class="loop-steps"><button data-d="-1">&larr; prev</button><button data-d="1">next &rarr;</button></span></div>' +
+          '<h3>' + e.name + '</h3><p class="ld-line">' + e.text + '</p>' +
+          '<table><tr><th>Countries</th><td>' + e.c.join(", ") + '</td></tr>' +
+          '<tr><th>On pages</th><td class="chips">' + e.pages.map(function (pn) { return chip("p", pn - 1); }).join("") + '</td></tr>' +
+          '<tr><th>Source</th><td>' + e.src + '</td></tr></table>' +
+          (e.url ? '<a class="textlink" href="' + e.url + '" target="_blank" rel="noopener">Go to source &#8599;</a>' : '<a class="textlink" href="' + pageHref(PAGES[e.pages[0] - 1]) + '">Read page ' + pad(e.pages[0]) + ' &rarr;</a>');
+      }
+      det.innerHTML = html;
+      $$(".chip", det).forEach(function (b) { b.addEventListener("click", function () { auto = false; select(b.getAttribute("data-t"), +b.getAttribute("data-i")); }); });
+      $$(".loop-steps button", det).forEach(function (b) {
+        b.addEventListener("click", function () {
+          auto = false;
+          var len = sel.t === "p" ? N : EVIDENCE.length;
+          select(sel.t, (sel.i + +b.getAttribute("data-d") + len) % len);
+        });
+      });
+    }
+    function select(t, i) { sel = { t: t, i: i }; paint(); detail(); }
+
+    function bind(g, t, attr) {
+      var i = +g.getAttribute(attr);
+      g.addEventListener("mouseenter", function () { auto = false; select(t, i); });
+      g.addEventListener("focus", function () { auto = false; select(t, i); });
+      g.addEventListener("click", function () { auto = false; select(t, i); });
+      g.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && t === "p") location.href = pageHref(PAGES[i]);
+        if (e.key === "Enter" && t === "e" && EVIDENCE[i].url) window.open(EVIDENCE[i].url, "_blank", "noopener");
+      });
+    }
+    $$(".node", loopSvg).forEach(function (g) { bind(g, "p", "data-i"); });
+    $$(".ev", loopSvg).forEach(function (g) { bind(g, "e", "data-e"); });
+
+    $$("button", fl).forEach(function (b) {
+      b.addEventListener("click", function () {
+        country = b.getAttribute("data-c") || null; auto = false;
+        $$("button", fl).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        // jump to the first page that covers the country
+        if (country) { var first = PAGES.findIndex(function (_, i) { return pageHas(i, country); }); if (first > -1) return select("p", first); }
+        paint();
+      });
+    });
+
+    select("p", 0);
+    setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 4200);
+  }
+
+  /* ---------- home: pinned scroll story ---------- */
+  var story = $("#story");
+  if (story) {
+    var steps = $$(".step", story), S = steps.length, bg = $("#story-bg"), ring = $("#story-ring");
+    var imgs = steps.map(function (s) {
+      var im = h("img", { src: img(IMG[s.getAttribute("data-img")], 1600, 1000), alt: "", loading: "lazy", decoding: "async" });
+      bg.appendChild(im); return im;
+    });
+    // ring that draws itself
+    var RC = 200, RR = 150, CIRC = 2 * Math.PI * RR, rs = "";
+    rs += '<circle class="sr-track" cx="200" cy="200" r="' + RR + '"/>';
+    rs += '<circle class="sr-draw" id="sr-draw" cx="200" cy="200" r="' + RR + '" transform="rotate(-90 200 200)" stroke-dasharray="' + CIRC.toFixed(1) + '" stroke-dashoffset="' + CIRC.toFixed(1) + '"/>';
+    for (var k = 0; k < 5; k++) {
+      var a = (-90 + k * 72) * Math.PI / 180, x = RC + Math.cos(a) * RR, y = RC + Math.sin(a) * RR;
+      rs += '<g class="sr-node" data-k="' + k + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="17"/><text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '">' + pad(k + 1) + '</text></g>';
+    }
+    rs += '<circle class="sr-dot" id="sr-dot" r="6" cx="200" cy="50"/>';
+    rs += '<text class="sr-big" id="sr-big" x="200" y="222">00</text>';
+    ring.innerHTML = rs;
+    var draw = $("#sr-draw", ring), dot = $("#sr-dot", ring), big = $("#sr-big", ring), nodes = $$(".sr-node", ring), counter = $("#story-n");
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function update() {
+      var r = story.getBoundingClientRect(), vh = window.innerHeight;
+      var p = clamp(-r.top / (r.height - vh), 0, 1);
+      var pos = p * (S - 1), cur = Math.round(pos);
+      steps.forEach(function (s, i) {
+        var d = pos - i, ad = Math.abs(d);
+        var o = clamp(1 - (ad - .18) / .3, 0, 1);
+        s.style.opacity = o.toFixed(3);
+        s.style.transform = "translateY(calc(-50% + " + (-d * 70).toFixed(1) + "px)) scale(" + (1 - Math.min(ad, 1) * .04).toFixed(3) + ")";
+        s.style.filter = ad > .2 ? "blur(" + Math.min(6, (ad - .2) * 12).toFixed(1) + "px)" : "none";
+        s.style.visibility = o > 0 ? "visible" : "hidden";
+        var io = clamp(1.15 - ad * 1.3, 0, 1);
+        imgs[i].style.opacity = io.toFixed(3);
+        imgs[i].style.transform = "scale(" + (1.14 - io * .1 + p * .02).toFixed(3) + ")";
+      });
+      // ring: draws from step 1 to step 6
+      var rp = clamp((pos - .5) / (S - 1.5), 0, 1);
+      draw.setAttribute("stroke-dashoffset", (CIRC * (1 - rp)).toFixed(1));
+      var ang = (-90 + rp * 360) * Math.PI / 180;
+      dot.setAttribute("cx", (200 + Math.cos(ang) * RR).toFixed(1));
+      dot.setAttribute("cy", (200 + Math.sin(ang) * RR).toFixed(1));
+      nodes.forEach(function (n, k) { n.classList.toggle("lit", pos >= k + .6); n.classList.toggle("now", cur === k + 1); });
+      var label = cur === 0 ? "$" : cur === S - 1 ? "⇄" : pad(cur);
+      big.textContent = label;
+      counter.textContent = pad(cur);
+    }
+
+    // hero shrinks back into the console as the story starts
+    var heroEl = $(".hero"), wallEl = $("#wall"), copy = $(".hero .hero-copy");
+    function heroOut() {
+      var vh = window.innerHeight, hp = clamp(window.scrollY / vh, 0, 1);
+      if (hp >= 1 && heroEl._done) return;
+      heroEl._done = hp >= 1;
+      wallEl.style.transform = "scale(" + (1 - hp * .1).toFixed(4) + ")";
+      wallEl.style.opacity = (1 - hp * .7).toFixed(3);
+      copy.style.transform = "translateY(" + (-hp * 90).toFixed(1) + "px)";
+      copy.style.opacity = clamp(1 - hp * 1.5, 0, 1).toFixed(3);
+    }
+
+    var ticking = false;
+    function onS() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; update(); if (wallEl) heroOut(); });
+    }
+    window.addEventListener("scroll", onS, { passive: true });
+    window.addEventListener("resize", onS);
+    update();
+  }
+
+  /* ---------- home: cases ---------- */
+  var cases = $("#cases");
+  if (cases) {
+    var CASES = [
+      ["Hungary", "Core", [1, 3]], ["Serbia", "Core", [1, 2, 3]], ["Azerbaijan", "Core", [4, 5]],
+      ["Moldova", "Core", [5]], ["Romania", "Core", [5]], ["Poland", "Supporting", [2]],
+      ["EU recipients", "Receiving end", [5]], ["Russia", "Reference model", []]
+    ];
+    cases.innerHTML = '<thead><tr><th>Case</th><th>Role</th><th>Pages</th></tr></thead><tbody>' + CASES.map(function (c) {
+      return '<tr><td>' + c[0] + '</td><td class="role' + (c[1] === "Core" ? " core" : "") + '">' + c[1] + '</td><td><span class="pg">' +
+        (c[2].length ? c[2].map(function (n) { return '<a href="' + pageHref(PAGES[n - 1]) + '" title="' + PAGES[n - 1].q + '">' + n + '</a>'; }).join("") : '<span class="dim">&mdash;</span>') +
+        '</span></td></tr>';
+    }).join("") + '</tbody>';
+  }
+
+  /* ---------- home: quiz ---------- */
+  var quiz = $("#qpanel");
+  if (quiz) {
+    var QS = [
+      { q: "The project argues that corruption and information control form a…",
+        o: ["One-way chain", "Self-reinforcing loop", "Coincidence", "Purely foreign import"], a: 1,
+        e: "Informal money pays for propaganda and surveillance, and that control protects the money." },
+      { q: "Every case on this site must show an informal practice. Which of these counts?",
+        o: ["A criminal conviction", "A leaked memo", "A hidden payment, a favour, or selective law enforcement", "Coverage on state TV"], a: 2,
+        e: "That is the analytical test. Cases where none can be shown are dropped." },
+      { q: "Baez-Camargo and Ledeneva's three modalities of informal governance are co-optation, control and…",
+        o: ["Coercion", "Capture", "Clientelism", "Camouflage"], a: 3,
+        e: "Co-optation, control and camouflage (Baez-Camargo & Ledeneva 2017) frame every page." },
+      { q: "'Caviar diplomacy' (2012) describes how which country silenced the Council of Europe?",
+        o: ["Azerbaijan", "Hungary", "Serbia", "Romania"], a: 0,
+        e: "From the European Stability Initiative's 2012 report. It is the start of the project's period." },
+      { q: "Which spyware led Poland to charge its former intelligence chiefs?",
+        o: ["Predator", "Pegasus", "FinFisher", "Candiru"], a: 1,
+        e: "Israel's Pegasus. See page 02, Who buys the tools." },
+      { q: "A TikTok influencer campaign featured in which country's 2024 election?",
+        o: ["Poland", "Hungary", "Romania", "Moldova"], a: 2,
+        e: "Romania, reported by Snoop and Euronews. See page 05, Who gets bought abroad." },
+      { q: "Which country is used as the reference model rather than a core case?",
+        o: ["Poland", "Russia", "Moldova", "Azerbaijan"], a: 1,
+        e: "Russia is the reference model; Poland is a supporting case." }
+    ];
+    var qi = 0, score = 0, log = [];
+    function ticksHtml() { return QS.map(function (_, i) { return '<i class="' + (log[i] === true ? "ok" : log[i] === false ? "no" : i === qi ? "cur" : "") + '"></i>'; }).join(""); }
+    function renderQ() {
+      var Q = QS[qi];
+      quiz.innerHTML =
+        '<div class="qbar"><span>Question ' + pad(qi + 1) + ' / ' + pad(QS.length) + '</span><span class="qticks">' + ticksHtml() + '</span></div>' +
+        '<p class="qtext">' + Q.q + '</p>' +
+        '<ul class="qopts">' + Q.o.map(function (o, i) { return '<li><button data-i="' + i + '"><span class="k">' + "ABCD"[i] + '</span><span>' + o + '</span><span class="m"></span></button></li>'; }).join("") + '</ul>' +
+        '<div class="qfeed" aria-live="polite"></div>' +
+        '<div class="qnav"><button disabled>' + (qi === QS.length - 1 ? "See result" : "Next question") + ' &rarr;</button></div>';
+      $$(".qopts button", quiz).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var pick = +b.getAttribute("data-i"), ok = pick === Q.a;
+          log[qi] = ok; if (ok) score++;
+          $$(".qopts button", quiz).forEach(function (x, i) {
+            x.disabled = true;
+            if (i === Q.a) { x.classList.add("right"); $(".m", x).textContent = "Correct"; }
+            else if (i === pick) { x.classList.add("wrong"); $(".m", x).textContent = "No"; }
+          });
+          $(".qfeed", quiz).innerHTML = "<b>" + (ok ? "Logged." : "Not quite.") + "</b> " + Q.e;
+          $(".qticks", quiz).innerHTML = ticksHtml();
+          var n = $(".qnav button", quiz); n.disabled = false; n.focus({ preventScroll: true });
+        });
+      });
+      $(".qnav button", quiz).addEventListener("click", function () { qi++; qi < QS.length ? renderQ() : result(); });
+    }
+    function result() {
+      var v = score === QS.length ? ["Cleared", "Full marks. You read the file."]
+        : score >= 5 ? ["Under review", "Most of the loop is mapped. Reopen a page or two."]
+        : score >= 3 ? ["Flagged", "Some links in the loop are missing. Start with the About page."]
+        : ["File opened", "A good reason to read the five pages."];
+      quiz.innerHTML =
+        '<div class="qbar"><span>Debrief</span><span class="qticks">' + ticksHtml() + '</span></div>' +
+        '<div class="qresult"><div class="score">' + score + '<small> / ' + QS.length + '</small></div>' +
+        '<div class="verdict">Status: ' + v[0] + '</div><p>' + v[1] + '</p></div>' +
+        '<div class="qnav" style="justify-content:space-between"><a class="textlink" href="#pages">Back to the pages</a><button>Retake &#8635;</button></div>';
+      $(".qnav button", quiz).addEventListener("click", function () { qi = 0; score = 0; log = []; renderQ(); });
+    }
+    renderQ();
+  }
+
+  /* ---------- topic page ---------- */
+  var pid = document.body.getAttribute("data-page");
+  if (pid) {
+    var pi = PAGES.findIndex(function (p) { return p.id === pid; }), P = PAGES[pi];
+    var ph = $("#p-hero");
+    var f = feed({ img: P.img, cam: P.cam + " · " + P.coords, loc: P.loc, w: 1800, h: 1100, full: true });
+    ph.appendChild(f);
+    ph.appendChild(h("div", { class: "hero-scrim" }));
+    ph.appendChild(h("div", { class: "hero-copy" },
+      '<div class="wrap"><div class="label"><b>Page ' + pad(pi + 1) + '</b><span>of 05</span><span>&middot; ' + P.status + '</span><span>&middot; By ' + P.author + '</span></div>' +
+      '<h1><span class="q">' + P.q + '</span>' + P.title + '</h1></div>'));
+    // tracking box on the page hero too
+    var tb = $(".track", f);
+    if (!REDUCED) setInterval(function () {
+      tb.style.left = (12 + Math.random() * 60) + "%"; tb.style.top = (18 + Math.random() * 28) + "%";
+      tb.style.width = (8 + Math.random() * 10) + "%"; tb.style.height = (14 + Math.random() * 12) + "%";
+      tb.setAttribute("data-l", "ID " + pad((Math.random() * 9999) | 0, 4) + " · MATCH " + (61 + ((Math.random() * 38) | 0)) + "%");
+      tb.classList.add("on"); setTimeout(function () { tb.classList.remove("on"); }, 1600);
+    }, 2600);
+
+    $("#p-meta").innerHTML =
+      '<dl><dt>Cases</dt><dd>' + P.countries + '</dd><dt>Focus</dt><dd>' + P.focus + '</dd><dt>Level</dt><dd>' + P.level + '</dd>' +
+      '<dt>Author</dt><dd>' + P.author + '</dd><dt>Status</dt><dd class="st">' + P.status + '</dd></dl>' +
+      '<div class="pager" aria-label="Pages">' + PAGES.map(function (p, i) { return '<a href="' + pageHref(p) + '" title="' + pad(i + 1) + " " + p.q + '"' + (i === pi ? ' aria-current="page"' : "") + '></a>'; }).join("") + '</div>';
+
+    var prev = PAGES[pi - 1], next = PAGES[pi + 1];
+    $("#p-next").innerHTML =
+      (prev ? '<a href="' + pageHref(prev) + '"><div class="label">&larr; Page ' + pad(pi) + '</div><h3>' + prev.q + '</h3></a>' : '<a href="' + ROOT + 'index.html#loop"><div class="label">&larr; Back</div><h3>The loop</h3></a>') +
+      (next ? '<a href="' + pageHref(next) + '"><div class="label">Page ' + pad(pi + 2) + ' &rarr;</div><h3>' + next.q + '</h3></a>' : '<a href="' + ROOT + 'index.html#quiz"><div class="label">Finish &rarr;</div><h3>Take the quiz</h3></a>');
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  if ("IntersectionObserver" in window && !REDUCED) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    $$(".rv").forEach(function (e, i) { e.style.transitionDelay = (e.closest("#index") ? (i % 5) * 60 : 0) + "ms"; io.observe(e); });
+  } else {
+    $$(".rv").forEach(function (e) { e.classList.add("in"); });
+  }
+})();

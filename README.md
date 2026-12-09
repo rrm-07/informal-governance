@@ -1,0 +1,11 @@
+# Informal Governance (rebuild of the Wix site)
+
+Static site, no build step. Open `index.html` or serve the folder.
+
+- `index.html` is the home page: monitor-wall hero, pinned scroll story, question, numbered pages, the loop, cases, quiz, further reading. The scroll story text is the `.step` blocks in `#story`; `data-img` picks the photo.
+- `pages/*.html` holds the five topic pages. Write each entry inside `<article class="article">`. Delete the draft notice and the "Still to come" slots when the text is in.
+- `about.html` holds the about page, contributors and image credits.
+- `assets/site.js` holds `PAGES` (titles, authors, cases, level, status, photo), which drives the home index, the loop, page headers and prev/next links. Change a status from `"Draft"` here. `EVIDENCE` (same file) holds the outer nodes of the loop: name, position, linked pages, countries, source and link. The quiz questions are in `QS`.
+- `assets/site.css` holds all styles.
+
+Photos are hotlinked from the Wix media CDN (static.wixstatic.com). If the Wix site is deleted, download them into `assets/` and change the `IMG` paths in `site.js`.

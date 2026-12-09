@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Money Behind Digital Authoritarianism | Informal Governance</title>
+<meta name="description" content="Who pays for propaganda and surveillance in Eastern Europe and the Caucasus, and how that control protects the money. A SESS0002 group research project, UCL SSEES.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://static.wixstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-root="">
+
+<!-- ============ HERO: the monitor wall ============ -->
+<section class="hero" aria-label="Introduction">
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <div class="hero-scrim"></div>
+  <canvas class="hero-noise" id="hero-noise" aria-hidden="true"></canvas>
+  <div class="reticle" id="reticle" aria-hidden="true"><span></span></div>
+  <div class="hero-copy">
+    <div class="wrap">
+      <div class="label"><b>SESS0002</b><span>UCL SSEES</span><span>&middot; Governance and Corruption</span></div>
+      <h1>The <em>money</em> behind digital authoritarianism</h1>
+      <div class="sub">
+        <p>Who pays for propaganda and surveillance in Eastern Europe and the Caucasus, and how that control protects the money.</p>
+        <div class="cta"><a href="#pages">Explore the pages &darr;</a><a href="#quiz">Take the quiz</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ============ SCROLL STORY (pinned) ============
+       Each .step fades in as you scroll; data-img picks the photo behind it (see IMG in site.js). -->
+  <section class="story" id="story" aria-label="The loop, step by step">
+    <div class="story-stage">
+      <div class="story-bg" id="story-bg" aria-hidden="true"></div>
+      <div class="story-scrim" aria-hidden="true"></div>
+      <div class="wrap story-grid">
+        <div class="story-text" id="story-text">
+          <div class="step" data-img="budapest"><div class="label"><b>The loop</b><span>scroll to follow the money</span></div><h2>It starts with money that never reaches a balance sheet.</h2></div>
+          <div class="step" data-img="belgrade"><div class="label"><b>01</b><span>Who pays</span></div><h2>Money buys the message.</h2><p>State advertising and party-run networks fund propaganda.</p></div>
+          <div class="step" data-img="camera"><div class="label"><b>02</b><span>Who buys the tools</span></div><h2>The message needs eyes.</h2><p>Secret procurement deals equip the state for surveillance.</p></div>
+          <div class="step" data-img="slavija"><div class="label"><b>03</b><span>Who gets watched</span></div><h2>The eyes find the critics.</h2><p>Journalists and watchdogs are monitored.</p></div>
+          <div class="step" data-img="baku"><div class="label"><b>04</b><span>Who gets jailed</span></div><h2>The critics find a courtroom.</h2><p>The law is used as a weapon.</p></div>
+          <div class="step" data-img="strasbourg"><div class="label"><b>05</b><span>Who gets bought abroad</span></div><h2>Abroad, silence is for sale.</h2><p>Strategic corruption reaches into Europe.</p></div>
+          <div class="step" data-img="budapest"><div class="label"><b>&#8644;</b><span>Corruption and control</span></div><h2>And control protects the money.</h2><p>The loop closes. Each page tests one link.</p></div>
+        </div>
+        <svg class="story-ring" id="story-ring" viewBox="0 0 400 400" aria-hidden="true"></svg>
+      </div>
+      <div class="story-count mono" aria-hidden="true"><span id="story-n">00</span> / 06</div>
+    </div>
+  </section>
+
+  <!-- ============ THE QUESTION ============ -->
+  <section class="sec" id="question">
+    <div class="wrap question">
+      <div class="label"><b>00</b><span>The question</span></div>
+      <div>
+        <blockquote class="rv">Is corruption a by-product of digital authoritarianism, or the <em>informal infrastructure</em> that keeps it running?</blockquote>
+        <div class="body rv">
+          <p><strong>Our argument:</strong> corruption and information control form a self-reinforcing loop. Informal money pays for propaganda and surveillance, and that control protects the money.</p>
+          <p>Each of the five pages below tests one link in the loop on contrasting cases, from Budapest and Belgrade to Baku, Chișinău and the corridors of Strasbourg.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE FIVE PAGES (numbered index) ============ -->
+  <section class="sec" id="pages">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label"><b>01</b><span>The pages</span></div>
+        <div>
+          <h2 class="rv">Five questions,<br>one loop</h2>
+          <p class="lede rv" style="margin-top:20px">Each page follows the money one step further: who pays, who buys the tools, who gets watched, who gets jailed, and who gets bought abroad.</p>
+        </div>
+      </div>
+      <ol class="index" id="index"></ol>
+    </div>
+  </section>
+
+  <!-- ============ CORRUPTION ⇄ CONTROL ============ -->
+  <section class="sec" id="loop">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label"><b>02</b><span>Corruption &#8644; control</span></div>
+        <div>
+          <h2 class="rv">The loop</h2>
+          <p class="lede rv" style="margin-top:20px">The five pages sit on the inner ring. Around them is the evidence each page draws on, and much of it links more than one page. Select anything to follow its links, or filter by country.</p>
+        </div>
+      </div>
+      <div class="filters" id="loop-filters" role="group" aria-label="Filter by country"></div>
+      <div class="loop">
+        <svg id="loop-svg" viewBox="-130 -50 860 700" role="group" aria-label="The five pages and the evidence that links them"></svg>
+        <div class="loop-detail" id="loop-detail" aria-live="polite"></div>
+      </div>
+      <div class="legend mono" aria-hidden="true"><span><i class="lg-p"></i>Page</span><span><i class="lg-e"></i>Evidence</span><span><i class="lg-r"></i>The loop</span><span><i class="lg-l"></i>Link</span></div>
+
+      <div class="modes">
+        <div class="label"><b>&sect;</b><span>Framework</span></div>
+        <div>
+          <ol>
+            <li class="rv"><span class="rn">i.</span><h4>Co-optation</h4><p>Bringing elites, media owners and officials inside the network through rewards, so they have a stake in keeping it running.</p></li>
+            <li class="rv"><span class="rn">ii.</span><h4>Control</h4><p>Keeping people in line through informal levers: surveillance, compromising material and selective law enforcement.</p></li>
+            <li class="rv"><span class="rn">iii.</span><h4>Camouflage</h4><p>Hiding informal practices behind formal institutions, procurement rules and the look of democratic process.</p></li>
+          </ol>
+          <p class="cite">Baez-Camargo, C. and Ledeneva, A. (2017), the three modalities of informal governance.</p>
+        </div>
+      </div>
+
+      <div class="test">
+        <div class="label"><b>&sect;</b><span>Analytical test</span></div>
+        <div class="box rv">
+          <p><strong>Every case must show an informal practice.</strong> Cases where none can be shown are dropped. Corruption is not presented as something that only happens elsewhere: European politicians and spyware vendors are part of the picture.</p>
+          <ul><li>Hidden payment</li><li>Favour</li><li>Selective law enforcement</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CASES ============ -->
+  <section class="sec" id="cases-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label"><b>03</b><span>Cases</span></div>
+        <div><h2 class="rv">Where we look</h2></div>
+      </div>
+      <div class="rv"><table class="cases" id="cases"></table></div>
+      <div class="timeline rv">
+        <div><b>2012</b>&lsquo;Caviar diplomacy&rsquo;</div>
+        <div class="bar"></div>
+        <div class="r"><b>2024&ndash;25</b>Romanian and Moldovan elections</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="sec" id="quiz">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label"><b>04</b><span>Debrief</span></div>
+        <div>
+          <h2 class="rv">Seven questions</h2>
+          <p class="lede rv" style="margin-top:20px">A quick check on what you have read. Nothing is recorded. Probably.</p>
+        </div>
+      </div>
+      <div class="quiz">
+        <div></div>
+        <div class="qpanel" id="qpanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FURTHER READING ============ -->
+  <section class="sec" id="reading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label"><b>05</b><span>Further reading</span></div>
+        <div>
+          <h2 class="rv">Where to start</h2>
+          <p class="lede rv" style="margin-top:20px">Pages marked as drafts are still being written. Each finished entry will have about 1,000 words, footnotes to primary sources and its own further reading list.</p>
+        </div>
+      </div>
+      <ol class="refs">
+        <li class="rv"><div><div class="rt"><a href="https://www.in-formality.com/" target="_blank" rel="noopener">Global Encyclopaedia of Informality</a></div><div class="rd">Concepts and practices of informal governance</div></div><span class="rh">in-formality.com</span></li>
+        <li class="rv"><div><div class="rt"><a href="https://freedomhouse.org/" target="_blank" rel="noopener">Freedom House</a></div><div class="rd">Nations in Transit and Freedom on the Net</div></div><span class="rh">freedomhouse.org</span></li>
+        <li class="rv"><div><div class="rt"><a href="https://rsf.org/en/index" target="_blank" rel="noopener">Reporters Without Borders</a></div><div class="rd">World Press Freedom Index</div></div><span class="rh">rsf.org</span></li>
+        <li class="rv"><div><div class="rt"><a href="https://www.transparency.org/en/cpi" target="_blank" rel="noopener">Transparency International</a></div><div class="rd">Corruption Perceptions Index</div></div><span class="rh">transparency.org</span></li>
+        <li class="rv"><div><div class="rt"><a href="https://www.occrp.org/" target="_blank" rel="noopener">OCCRP</a></div><div class="rd">Organized Crime and Corruption Reporting Project</div></div><span class="rh">occrp.org</span></li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
