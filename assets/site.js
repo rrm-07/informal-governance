@@ -232,7 +232,7 @@
 
     // full-hero noise
     var hn = $("#hero-noise");
-    if (hn) noiseCanvas(hn, 480, 300, 255);
+    if (hn) noiseCanvas(hn, innerWidth < 700 ? 240 : 480, innerWidth < 700 ? 160 : 300, 255);
     startNoise();
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (es) {
@@ -303,7 +303,7 @@
     idx.innerHTML = PAGES.map(function (p, i) {
       return '<li class="rv"><a href="' + pageHref(p) + '">' +
         '<span class="n">' + pad(i + 1) + '</span>' +
-        '<span class="t"><h3>' + p.q + '</h3><p>' + p.line + '</p></span>' +
+        '<span class="t"><h3>' + p.q + '</h3><p>' + p.line + '</p><span class="ml">' + p.countries + ' · ' + p.level + ' · <b>' + p.status + '</b></span></span>' +
         '<dl><dt>Cases</dt><dd>' + p.countries + '</dd><dt>Level</dt><dd>' + p.level + '</dd><dt>By</dt><dd>' + p.author + '</dd><dt>Status</dt><dd class="st">' + p.status + '</dd></dl>' +
         '<span class="go" aria-hidden="true">&rarr;</span>' +
         '<span class="thumb" data-cam="' + p.cam + ' · ' + p.loc + '"><img src="' + img(p.img, 440, 276) + '" alt="" loading="lazy"></span>' +
@@ -353,7 +353,6 @@
 
     svg += '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>';
     svg += '<circle class="orbit" cx="' + C + '" cy="' + C + '" r="' + RE + '"/>';
-    svg += '<circle class="flow" cx="' + C + '" cy="' + C + '" r="' + R + '"/>';
 
     // evidence -> page links (curves bowed toward the centre)
     EVIDENCE.forEach(function (e, ei) {
@@ -405,35 +404,42 @@
     var det = $("#loop-detail"), sel = { t: "p", i: 0 }, auto = true;
     function pageHas(i, c) { return PAGES[i].countries.indexOf(c) > -1; }
 
+    // Only the selection (or the country filter) is drawn in full; everything
+    // else stays quiet so the ring reads at a glance.
     function paint() {
       var linkedP = {}, linkedE = {};
       if (sel.t === "p") {
-        linkedP[sel.i] = 1; linkedP[(sel.i + 1) % N] = 1; linkedP[(sel.i + N - 1) % N] = 1;
+        linkedP[sel.i] = 1;
         EVIDENCE.forEach(function (e, ei) { if (e.pages.indexOf(sel.i + 1) > -1) linkedE[ei] = 1; });
       } else {
         linkedE[sel.i] = 1;
         EVIDENCE[sel.i].pages.forEach(function (pn) { linkedP[pn - 1] = 1; });
       }
+      function pMatch(i) { return !country || pageHas(i, country); }
+      function eMatch(i) { return !country || EVIDENCE[i].c.indexOf(country) > -1; }
+
       $$(".node", loopSvg).forEach(function (n) {
-        var i = +n.getAttribute("data-i"), out = country && !pageHas(i, country);
+        var i = +n.getAttribute("data-i");
         n.classList.toggle("on", sel.t === "p" && sel.i === i);
-        n.classList.toggle("dim", country ? !!out : !linkedP[i]);
+        n.classList.toggle("lit", !!linkedP[i]);
+        n.classList.toggle("dim", !pMatch(i));
       });
       $$(".ev", loopSvg).forEach(function (n) {
-        var i = +n.getAttribute("data-e"), out = country && EVIDENCE[i].c.indexOf(country) < 0;
+        var i = +n.getAttribute("data-e");
         n.classList.toggle("on", sel.t === "e" && sel.i === i);
-        n.classList.toggle("dim", country ? !!out : !linkedE[i]);
+        n.classList.toggle("lit", !!linkedE[i] && eMatch(i));
+        n.classList.toggle("match", !!country && eMatch(i));
+        n.classList.toggle("dim", !eMatch(i));
       });
       $$(".edge", loopSvg).forEach(function (ed) {
         var e = +ed.getAttribute("data-e"), p = +ed.getAttribute("data-p");
-        var hot = sel.t === "e" ? e === sel.i : p === sel.i;
-        var out = country && (EVIDENCE[e].c.indexOf(country) < 0 || !pageHas(p, country));
-        ed.classList.toggle("hot", hot && !out);
-        ed.classList.toggle("dim", !!out);
+        var hot = (sel.t === "e" ? e === sel.i : p === sel.i) && eMatch(e) && pMatch(p);
+        ed.classList.toggle("hot", hot);
+        ed.classList.toggle("show", !hot && !!country && eMatch(e) && pMatch(p));
       });
       $$(".arc", loopSvg).forEach(function (a) {
         var i = +a.getAttribute("data-i");
-        a.classList.toggle("hot", sel.t === "p" && (i === sel.i || (i + 1) % N === sel.i));
+        a.classList.toggle("hot", sel.t === "p" && i === sel.i);
       });
     }
 
@@ -499,7 +505,7 @@
     });
 
     select("p", 0);
-    setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 4200);
+    setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 5200);
   }
 
   /* ---------- home: pinned scroll story ---------- */
