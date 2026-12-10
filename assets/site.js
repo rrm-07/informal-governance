@@ -33,23 +33,23 @@
   var PAGES = [
     { id: "who-buys-the-tools", q: "Who buys the tools", title: "Acquisition: who supplies, who profits",
       line: "How surveillance capabilities are acquired, who benefits commercially, and how procurement arrangements facilitate informal governance.",
-      focus: "Suppliers, public procurement and security services", countries: "Serbia, Poland", level: "National",
+      focus: "How Pegasus and other tools were bought, who sold them and who profited", countries: "Hungary, Poland", level: "National",
       author: "Kira Li", status: "Draft", img: IMG.camera, cam: "CAM 04", loc: "Street · Unlisted", coords: "--.---N --.---E" },
     { id: "who-gets-watched", q: "Who gets watched", title: "Surveillance of watchdogs",
       line: "Why these capabilities are deployed against watchdogs, what happens to those targeted, and how surveillance potentially protects informal power from scrutiny.",
-      focus: "Journalists and civil society", countries: "Hungary, Serbia", level: "Individual",
+      focus: "Journalists, opposition figures and civil society under surveillance", countries: "Hungary, Serbia", level: "Individual",
       author: "Denise Abdymomunova", status: "Draft", img: IMG.belgrade, cam: "CAM 02", loc: "Belgrade · National Assembly", coords: "44.812N 20.466E" },
     { id: "who-gets-jailed", q: "Who gets jailed", title: "The law as a weapon",
       line: "How legal and judicial instruments may be used to sanction individuals who threaten informal power, and whether those exercising such power face accountability themselves.",
-      focus: "Courts, prosecution and accountability", countries: "Azerbaijan", level: "National",
+      focus: "Prosecutors, courts and the Sovereignty Protection Office", countries: "Hungary, Azerbaijan", level: "National",
       author: "Robert Marin", status: "Draft", img: IMG.baku, cam: "CAM 06", loc: "Baku", coords: "40.409N 49.867E" },
     { id: "who-resists", q: "Who resists", title: "Civil society against the network",
       line: "How civil society actors challenge these arrangements, disrupt informal networks and seek to restore accountability.",
-      focus: "Protest, investigative journalism and civic organisation", countries: "Serbia, Hungary", level: "Civil society",
+      focus: "Protest, investigative journalism and civic organisation", countries: "Hungary, Serbia", level: "Civil society",
       author: "Ruby Leng", status: "Draft", img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq", coords: "44.803N 20.467E" },
     { id: "who-gets-bought-abroad", q: "Who gets bought abroad", title: "Strategic corruption",
       line: "How strategic corruption and transnational relationships may protect domestic informal power from external scrutiny and accountability.",
-      focus: "Foreign influence, with EU recipients", countries: "Azerbaijan, Moldova, Romania", level: "Transnational",
+      focus: "Budapest's relationships with Brussels, Moscow and Baku", countries: "Hungary, EU", level: "Transnational",
       author: "Eva Vidyaeva", status: "Draft", img: IMG.strasbourg, cam: "CAM 07", loc: "Strasbourg · Palais de l'Europe", coords: "48.594N 7.774E" }
   ];
   function pageHref(p) { return ROOT + "pages/" + p.id + ".html"; }
@@ -217,7 +217,7 @@
       { img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq" },
       { img: IMG.baku, cam: "CAM 06", loc: "Baku" },
       { img: IMG.strasbourg, cam: "CAM 07", loc: "Strasbourg · CoE" },
-      { cam: "CAM 08", loc: "Chișinău", kind: "lost" }
+      { cam: "CAM 08", loc: "Warsaw", kind: "lost" }
     ];
     FEEDS.forEach(function (o) {
       var f = o === "eye" ? eye() : feed(o);
@@ -320,37 +320,54 @@
      Pages sit on the inner ring; EVIDENCE nodes sit outside and link to the pages
      that use them. deg is the position on the outer ring (270 = top). */
   var EVIDENCE = [
-    { name: "Chinese cameras", deg: 292, pages: [1], c: ["Serbia"],
-      text: "Leaked files on Serbia's quiet expansion of Chinese-made surveillance.",
-      src: "RFE/RL (2025)", url: "https://www.rferl.org/" },
-    { name: "Pegasus spyware", deg: 328, pages: [1, 2, 3], c: ["Poland", "Hungary", "Serbia", "Azerbaijan"],
-      text: "Bought by the state in Poland, aimed at journalists in Hungary and Serbia, and used on Khadija Ismayilova in Azerbaijan.",
-      src: "Al Jazeera (2026); Direkt36 (2021); Amnesty (2024); Forbidden Stories (2021)", url: "https://forbiddenstories.org/" },
-    { name: "Self-censorship", deg: 4, pages: [2, 4], c: ["Hungary"],
-      text: "Journalists in Hungary and the region who cut their own stories before anyone else has to.",
-      src: "Schimpfössl & Yablokov (2020)" },
-    { name: "Jailed journalists", deg: 40, pages: [3], c: ["Azerbaijan"],
-      text: "Eight journalists given lengthy jail terms in Azerbaijan.",
-      src: "CPJ (2025)", url: "https://cpj.org/" },
-    { name: "Caviar diplomacy", deg: 76, pages: [3, 5], c: ["Azerbaijan"],
-      text: "Gifts and lobbying that quietened the Council of Europe on Azerbaijan, while critics were jailed at home.",
-      src: "European Stability Initiative (2012)", url: "https://www.esiweb.org/" },
-    { name: "Investigative reporting", deg: 112, pages: [4, 2, 3], c: ["Hungary", "Serbia", "Azerbaijan"],
-      text: "Cross-border newsrooms that keep exposing the networks the state would rather keep quiet, and pay for it.",
-      src: "OCCRP; BIRN; Direkt36", url: "https://www.occrp.org/" },
-    { name: "Student protests", deg: 148, pages: [4], c: ["Serbia"],
-      text: "The protest movement that followed the Novi Sad railway station canopy collapse in November 2024.",
+    { name: "Pegasus purchase", deg: 292, pages: [1], c: ["Hungary", "Poland"],
+      text: "Hungary's interior ministry bought Pegasus, as a Fidesz MP confirmed in 2021; Poland's anti-corruption bureau bought it with Justice Fund money, and its former intelligence chiefs now face charges.",
+      src: "Direkt36 (2021); Telex (2021); Al Jazeera (2026)", url: "https://forbiddenstories.org/" },
+    { name: "Pegasus targets", deg: 328, pages: [2, 3], c: ["Hungary", "Azerbaijan"],
+      text: "Journalists at Direkt36, lawyers and opposition figures in Hungary, and Khadija Ismayilova in Azerbaijan, were on the Pegasus target list.",
+      src: "Pegasus Project (2021); Direkt36 (2021); Forbidden Stories (2021)", url: "https://forbiddenstories.org/" },
+    { name: "Digital prison", deg: 4, pages: [2], c: ["Serbia"],
+      text: "Amnesty found Serbian police and intelligence using Cellebrite and NoviSpy spyware against journalists and activists.",
+      src: "Amnesty International Security Lab (2024)", url: "https://www.amnesty.org/" },
+    { name: "Sovereignty office", deg: 40, pages: [3, 4], c: ["Hungary"],
+      text: "The Sovereignty Protection Office, set up in 2024 to investigate foreign-funded NGOs and media, opened its first cases against Transparency International Hungary and Átlátszó.",
+      src: "Act LXXXVIII of 2023; Transparency International Hungary (2024)", url: "https://transparency.hu/" },
+    { name: "Selective prosecution", deg: 76, pages: [3], c: ["Hungary", "Azerbaijan"],
+      text: "OLAF found serious irregularities in the Elios street-lighting contracts linked to the prime minister's son-in-law; Hungarian prosecutors closed the case. In Azerbaijan the same prosecutors who overlook the ruling family jail journalists for tax evasion.",
+      src: "OLAF (2018); CPJ (2025)", url: "https://cpj.org/" },
+    { name: "Student protests", deg: 112, pages: [4], c: ["Serbia"],
+      text: "The protest movement that followed the Novi Sad railway station canopy collapse in November 2024, the largest Serbia has seen since 2000.",
       src: "Balkan Insight (2024–25)", url: "https://balkaninsight.com/" },
-    { name: "Laundromat", deg: 184, pages: [5], c: ["Azerbaijan"],
-      text: "A $2.9 billion scheme that moved money to European politicians and lobbyists.",
+    { name: "Pride ban defied", deg: 148, pages: [4], c: ["Hungary"],
+      text: "Budapest Pride went ahead in June 2025 despite a ban under the amended assembly law, with the largest crowd in its history.",
+      src: "Reuters (2025)", url: "https://www.reuters.com/" },
+    { name: "Laundromat", deg: 184, pages: [5, 3], c: ["Azerbaijan", "Hungary"],
+      text: "Azerbaijani Laundromat money reached a Hungarian bank account in 2012, the year Budapest transferred the convicted killer Ramil Safarov to Baku, where he was pardoned.",
       src: "OCCRP (2017)", url: "https://www.occrp.org/" },
-    { name: "TikTok campaign", deg: 220, pages: [5], c: ["Romania"],
-      text: "A paid influencer campaign on TikTok around Romania's 2024 presidential election.",
-      src: "Snoop (2024), via Euronews", url: "https://www.euronews.com/" },
-    { name: "Troll networks", deg: 256, pages: [5], c: ["Serbia", "Moldova"],
-      text: "Party-run online networks in Serbia, and a Russian-funded pay-to-post network in Moldova.",
-      src: "Stanford Internet Observatory (2020); BBC (2025)", url: "https://cyber.fsi.stanford.edu/io" }
+    { name: "Frozen EU funds", deg: 220, pages: [5], c: ["Hungary", "EU"],
+      text: "The EU froze around €20 billion of funds for Hungary in 2022 over rule-of-law failings, and Hungary stays outside the European Public Prosecutor's Office, so fraud with EU money is left to its own prosecutors.",
+      src: "European Commission (2022); EPPO", url: "https://www.eppo.europa.eu/" },
+    { name: "Paks II and the IIB", deg: 256, pages: [5], c: ["Hungary", "Russia"],
+      text: "Rosatom's Paks II nuclear contract, financed by a Russian state loan, and the Russian-led International Investment Bank that operated from Budapest until 2023.",
+      src: "Reuters (2014, 2023)", url: "https://www.reuters.com/" }
   ];
+
+  /* Links between the countries that different pages draw on. Strong links are
+     the ones with a documented transaction or shared instrument; they are shown
+     under the loop and select the evidence that carries them. */
+  var LINKS = [
+    { a: "Hungary", b: "Azerbaijan", strong: true, pages: [3, 5], ev: ["Laundromat", "Pegasus targets", "Selective prosecution"],
+      text: "Laundromat money and the Safarov transfer in 2012; Pegasus used on critics in both; prosecutors who choose whom to pursue." },
+    { a: "Hungary", b: "Poland", strong: true, pages: [1], ev: ["Pegasus purchase"],
+      text: "Both governments bought the same spyware; only Poland has since put the buyers in the dock." },
+    { a: "Hungary", b: "EU", strong: true, pages: [3, 5], ev: ["Frozen EU funds", "Selective prosecution"],
+      text: "EU money is the prize, the frozen funds are the sanction, and staying out of the EPPO keeps fraud cases at home." },
+    { a: "Hungary", b: "Serbia", strong: false, pages: [2, 4], ev: ["Digital prison", "Student protests", "Pride ban defied"],
+      text: "Belgrade copies Budapest's media and surveillance playbook, and both now face the largest street protests in a generation." },
+    { a: "Hungary", b: "Russia", strong: false, pages: [5], ev: ["Paks II and the IIB"],
+      text: "The reference model: energy contracts and a sanctioned bank tie Budapest to Moscow while it vetoes EU measures." }
+  ];
+
 
   var loopSvg = $("#loop-svg");
   if (loopSvg) {
@@ -404,7 +421,7 @@
     if (window.matchMedia("(max-width: 700px)").matches) loopSvg.setAttribute("viewBox", "-10 -10 620 620");
 
     // country filter
-    var COUNTRIES = ["Hungary", "Serbia", "Poland", "Azerbaijan", "Moldova", "Romania"], country = null;
+    var COUNTRIES = ["Hungary", "Poland", "Serbia", "Azerbaijan", "EU", "Russia"], country = null;
     var fl = $("#loop-filters");
     fl.innerHTML = '<span class="label">Filter</span><button data-c="" aria-pressed="true">All</button>' +
       COUNTRIES.map(function (c) { return '<button data-c="' + c + '" aria-pressed="false">' + c + '</button>'; }).join("");
@@ -512,6 +529,24 @@
       });
     });
 
+    var links = $("#country-links");
+    if (links) {
+      links.innerHTML = '<thead><tr><th>Countries</th><th>Link</th><th>Through</th><th>Pages</th></tr></thead><tbody>' + LINKS.map(function (l) {
+        return '<tr><td>' + l.a + ' <span class="red">&#8644;</span> ' + l.b + '</td><td class="role' + (l.strong ? " core" : "") + '">' + (l.strong ? "Strong" : "Weaker") + '</td>' +
+          '<td><p class="lt">' + l.text + '</p><span class="chips">' + l.ev.map(function (name) {
+            var ei = EVIDENCE.findIndex(function (e) { return e.name === name; });
+            return ei > -1 ? chip("e", ei) : "";
+          }).join("") + '</span></td>' +
+          '<td><span class="pg">' + l.pages.map(function (n) { return '<a href="' + pageHref(PAGES[n - 1]) + '" title="' + PAGES[n - 1].q + '">' + n + '</a>'; }).join("") + '</span></td></tr>';
+      }).join("") + '</tbody>';
+      $$(".chip", links).forEach(function (b) {
+        b.addEventListener("click", function () {
+          auto = false; select("e", +b.getAttribute("data-i"));
+          $("#loop-svg").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+        });
+      });
+    }
+
     select("p", 0);
     setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 5200);
   }
@@ -593,9 +628,8 @@
   var cases = $("#cases");
   if (cases) {
     var CASES = [
-      ["Hungary", "Core", [2, 4]], ["Serbia", "Core", [1, 2, 4]], ["Azerbaijan", "Core", [3, 5]],
-      ["Moldova", "Core", [5]], ["Romania", "Core", [5]], ["Poland", "Supporting", [1]],
-      ["EU recipients", "Receiving end", [5]], ["Russia", "Reference model", []]
+      ["Hungary", "Core", [1, 2, 3, 4, 5]], ["Poland", "Paired case", [1]], ["Serbia", "Paired case", [2, 4]],
+      ["Azerbaijan", "Paired case", [3]], ["EU", "Receiving end", [5]], ["Russia", "Reference model", []]
     ];
     cases.innerHTML = '<thead><tr><th>Case</th><th>Role</th><th>Pages</th></tr></thead><tbody>' + CASES.map(function (c) {
       return '<tr><td>' + c[0] + '</td><td class="role' + (c[1] === "Core" ? " core" : "") + '">' + c[1] + '</td><td><span class="pg">' +
@@ -618,17 +652,17 @@
         o: ["Coercion", "Capture", "Clientelism", "Camouflage"], a: 3,
         e: "Co-optation, control and camouflage (Baez-Camargo & Ledeneva 2017) frame every page." },
       { q: "'Caviar diplomacy' (2012) describes how which country silenced the Council of Europe?",
-        o: ["Azerbaijan", "Hungary", "Serbia", "Romania"], a: 0,
+        o: ["Azerbaijan", "Hungary", "Serbia", "Poland"], a: 0,
         e: "From the European Stability Initiative's 2012 report. It is the start of the project's period." },
       { q: "Which spyware led Poland to charge its former intelligence chiefs?",
         o: ["Predator", "Pegasus", "FinFisher", "Candiru"], a: 1,
         e: "Israel's Pegasus. See page 01, Who buys the tools." },
-      { q: "A TikTok influencer campaign featured in which country's 2024 election?",
-        o: ["Poland", "Hungary", "Romania", "Moldova"], a: 2,
-        e: "Romania, reported by Snoop and Euronews. See page 05, Who gets bought abroad." },
+      { q: "Which EU body does Hungary stay outside of, leaving fraud with EU money to its own prosecutors?",
+        o: ["OLAF", "The European Public Prosecutor's Office", "Europol", "The Court of Auditors"], a: 1,
+        e: "The EPPO. Hungary is one of the few member states that has not joined. See page 05, Who gets bought abroad." },
       { q: "Which country is used as the reference model rather than a core case?",
-        o: ["Poland", "Russia", "Moldova", "Azerbaijan"], a: 1,
-        e: "Russia is the reference model; Poland is a supporting case." }
+        o: ["Poland", "Russia", "Serbia", "Azerbaijan"], a: 1,
+        e: "Russia is the reference model; Hungary is the primary case on every page, paired with Poland, Serbia, Azerbaijan and the EU." }
     ];
     var qi = 0, score = 0, log = [];
     function ticksHtml() { return QS.map(function (_, i) { return '<i class="' + (log[i] === true ? "ok" : log[i] === false ? "no" : i === qi ? "cur" : "") + '"></i>'; }).join(""); }

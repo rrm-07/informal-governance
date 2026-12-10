@@ -651,3 +651,11 @@ p { margin: 0 0 1em; }
   .p-meta dt, .p-meta dt:first-child, .p-meta dd { margin: 0; }
   .p-meta .pager { margin-top: 20px; }
 }
+
+/* ---------- country links (under the loop) ---------- */
+.clinks { display: grid; grid-template-columns: 220px 1fr; gap: 28px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--rule); }
+.clinks .lede { margin-bottom: 26px; }
+#country-links td:first-child { font-size: 20px; white-space: nowrap; width: auto; }
+#country-links td.role { width: 11%; }
+#country-links .lt { font-size: 15px; color: var(--ink-2); margin: 0 0 10px; max-width: 52ch; }
+@media (max-width: 820px) { .clinks { grid-template-columns: 1fr; gap: 14px; margin-top: 44px; } #country-links td:first-child { white-space: normal; font-size: 18px; } #country-links td.role { display: none; } }
