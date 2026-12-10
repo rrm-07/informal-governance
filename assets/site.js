@@ -31,19 +31,24 @@
   };
 
   var PAGES = [
-    { id: "who-pays", q: "Who pays", title: "Corruption funds propaganda", line: "Informal money funds propaganda.",
-      focus: "State media funding and party-run online networks", countries: "Hungary, Serbia", level: "National",
-      author: "Ruby Leng", status: "Draft", img: IMG.belgrade, cam: "CAM 02", loc: "Belgrade · National Assembly", coords: "44.812N 20.466E" },
-    { id: "who-buys-the-tools", q: "Who buys the tools", title: "Secret deals for surveillance", line: "Secret deals equip the state for surveillance.",
-      focus: "Public procurement and security services", countries: "Serbia, Poland", level: "National",
+    { id: "who-buys-the-tools", q: "Who buys the tools", title: "Acquisition: who supplies, who profits",
+      line: "How surveillance capabilities are acquired, who benefits commercially, and how procurement arrangements facilitate informal governance.",
+      focus: "Suppliers, public procurement and security services", countries: "Serbia, Poland", level: "National",
       author: "Kira Li", status: "Draft", img: IMG.camera, cam: "CAM 04", loc: "Street · Unlisted", coords: "--.---N --.---E" },
-    { id: "who-gets-watched", q: "Who gets watched", title: "Surveillance of watchdogs", line: "Journalists and watchdogs are monitored.",
+    { id: "who-gets-watched", q: "Who gets watched", title: "Surveillance of watchdogs",
+      line: "Why these capabilities are deployed against watchdogs, what happens to those targeted, and how surveillance potentially protects informal power from scrutiny.",
       focus: "Journalists and civil society", countries: "Hungary, Serbia", level: "Individual",
-      author: "Denise Abdymomunova", status: "Draft", img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq", coords: "44.803N 20.467E" },
-    { id: "who-gets-jailed", q: "Who gets jailed", title: "The law as a weapon", line: "The law is used as a weapon against critics.",
-      focus: "Courts and prosecution", countries: "Azerbaijan", level: "National",
+      author: "Denise Abdymomunova", status: "Draft", img: IMG.belgrade, cam: "CAM 02", loc: "Belgrade · National Assembly", coords: "44.812N 20.466E" },
+    { id: "who-gets-jailed", q: "Who gets jailed", title: "The law as a weapon",
+      line: "How legal and judicial instruments may be used to sanction individuals who threaten informal power, and whether those exercising such power face accountability themselves.",
+      focus: "Courts, prosecution and accountability", countries: "Azerbaijan", level: "National",
       author: "Robert Marin", status: "Draft", img: IMG.baku, cam: "CAM 06", loc: "Baku", coords: "40.409N 49.867E" },
-    { id: "who-gets-bought-abroad", q: "Who gets bought abroad", title: "Strategic corruption", line: "Strategic corruption reaches into Europe.",
+    { id: "who-resists", q: "Who resists", title: "Civil society against the network",
+      line: "How civil society actors challenge these arrangements, disrupt informal networks and seek to restore accountability.",
+      focus: "Protest, investigative journalism and civic organisation", countries: "Serbia, Hungary", level: "Civil society",
+      author: "Ruby Leng", status: "Draft", img: IMG.slavija, cam: "CAM 05", loc: "Belgrade · Slavija Sq", coords: "44.803N 20.467E" },
+    { id: "who-gets-bought-abroad", q: "Who gets bought abroad", title: "Strategic corruption",
+      line: "How strategic corruption and transnational relationships may protect domestic informal power from external scrutiny and accountability.",
       focus: "Foreign influence, with EU recipients", countries: "Azerbaijan, Moldova, Romania", level: "Transnational",
       author: "Eva Vidyaeva", status: "Draft", img: IMG.strasbourg, cam: "CAM 07", loc: "Strasbourg · Palais de l'Europe", coords: "48.594N 7.774E" }
   ];
@@ -315,33 +320,36 @@
      Pages sit on the inner ring; EVIDENCE nodes sit outside and link to the pages
      that use them. deg is the position on the outer ring (270 = top). */
   var EVIDENCE = [
-    { name: "State advertising", deg: 292, pages: [1], c: ["Hungary"],
-      text: "State advertising money steered to government-friendly media in Hungary.",
-      src: "Polyák (2019); EDP complaint to the European Commission" },
-    { name: "Troll networks", deg: 243, pages: [1, 5], c: ["Serbia", "Moldova"],
-      text: "Party-run online networks in Serbia, and a Russian-funded pay-to-post network in Moldova.",
-      src: "Stanford Internet Observatory (2020); BBC (2025)", url: "https://cyber.fsi.stanford.edu/io" },
-    { name: "TikTok campaign", deg: 214, pages: [5, 1], c: ["Romania"],
-      text: "A paid influencer campaign on TikTok around Romania's 2024 presidential election.",
-      src: "Snoop (2024), via Euronews", url: "https://www.euronews.com/" },
-    { name: "Laundromat", deg: 186, pages: [5], c: ["Azerbaijan"],
-      text: "A $2.9 billion scheme that moved money to European politicians and lobbyists.",
-      src: "OCCRP (2017)", url: "https://www.occrp.org/" },
-    { name: "Caviar diplomacy", deg: 158, pages: [5, 4], c: ["Azerbaijan"],
-      text: "Gifts and lobbying that quietened the Council of Europe on Azerbaijan, while critics were jailed at home.",
-      src: "European Stability Initiative (2012)", url: "https://www.esiweb.org/" },
-    { name: "Jailed journalists", deg: 118, pages: [4], c: ["Azerbaijan"],
-      text: "Eight journalists given lengthy jail terms in Azerbaijan.",
-      src: "CPJ (2025)", url: "https://cpj.org/" },
-    { name: "Self-censorship", deg: 76, pages: [3], c: ["Hungary"],
-      text: "Journalists in Hungary and the region who cut their own stories before anyone else has to.",
-      src: "Schimpfössl & Yablokov (2020)" },
-    { name: "Pegasus spyware", deg: 26, pages: [2, 3, 4], c: ["Poland", "Hungary", "Serbia", "Azerbaijan"],
+    { name: "Chinese cameras", deg: 292, pages: [1], c: ["Serbia"],
+      text: "Leaked files on Serbia's quiet expansion of Chinese-made surveillance.",
+      src: "RFE/RL (2025)", url: "https://www.rferl.org/" },
+    { name: "Pegasus spyware", deg: 328, pages: [1, 2, 3], c: ["Poland", "Hungary", "Serbia", "Azerbaijan"],
       text: "Bought by the state in Poland, aimed at journalists in Hungary and Serbia, and used on Khadija Ismayilova in Azerbaijan.",
       src: "Al Jazeera (2026); Direkt36 (2021); Amnesty (2024); Forbidden Stories (2021)", url: "https://forbiddenstories.org/" },
-    { name: "Chinese cameras", deg: 334, pages: [2], c: ["Serbia"],
-      text: "Leaked files on Serbia's quiet expansion of Chinese-made surveillance.",
-      src: "RFE/RL (2025)", url: "https://www.rferl.org/" }
+    { name: "Self-censorship", deg: 4, pages: [2, 4], c: ["Hungary"],
+      text: "Journalists in Hungary and the region who cut their own stories before anyone else has to.",
+      src: "Schimpfössl & Yablokov (2020)" },
+    { name: "Jailed journalists", deg: 40, pages: [3], c: ["Azerbaijan"],
+      text: "Eight journalists given lengthy jail terms in Azerbaijan.",
+      src: "CPJ (2025)", url: "https://cpj.org/" },
+    { name: "Caviar diplomacy", deg: 76, pages: [3, 5], c: ["Azerbaijan"],
+      text: "Gifts and lobbying that quietened the Council of Europe on Azerbaijan, while critics were jailed at home.",
+      src: "European Stability Initiative (2012)", url: "https://www.esiweb.org/" },
+    { name: "Investigative reporting", deg: 112, pages: [4, 2, 3], c: ["Hungary", "Serbia", "Azerbaijan"],
+      text: "Cross-border newsrooms that keep exposing the networks the state would rather keep quiet, and pay for it.",
+      src: "OCCRP; BIRN; Direkt36", url: "https://www.occrp.org/" },
+    { name: "Student protests", deg: 148, pages: [4], c: ["Serbia"],
+      text: "The protest movement that followed the Novi Sad railway station canopy collapse in November 2024.",
+      src: "Balkan Insight (2024–25)", url: "https://balkaninsight.com/" },
+    { name: "Laundromat", deg: 184, pages: [5], c: ["Azerbaijan"],
+      text: "A $2.9 billion scheme that moved money to European politicians and lobbyists.",
+      src: "OCCRP (2017)", url: "https://www.occrp.org/" },
+    { name: "TikTok campaign", deg: 220, pages: [5], c: ["Romania"],
+      text: "A paid influencer campaign on TikTok around Romania's 2024 presidential election.",
+      src: "Snoop (2024), via Euronews", url: "https://www.euronews.com/" },
+    { name: "Troll networks", deg: 256, pages: [5], c: ["Serbia", "Moldova"],
+      text: "Party-run online networks in Serbia, and a Russian-funded pay-to-post network in Moldova.",
+      src: "Stanford Internet Observatory (2020); BBC (2025)", url: "https://cyber.fsi.stanford.edu/io" }
   ];
 
   var loopSvg = $("#loop-svg");
@@ -585,8 +593,8 @@
   var cases = $("#cases");
   if (cases) {
     var CASES = [
-      ["Hungary", "Core", [1, 3]], ["Serbia", "Core", [1, 2, 3]], ["Azerbaijan", "Core", [4, 5]],
-      ["Moldova", "Core", [5]], ["Romania", "Core", [5]], ["Poland", "Supporting", [2]],
+      ["Hungary", "Core", [2, 4]], ["Serbia", "Core", [1, 2, 4]], ["Azerbaijan", "Core", [3, 5]],
+      ["Moldova", "Core", [5]], ["Romania", "Core", [5]], ["Poland", "Supporting", [1]],
       ["EU recipients", "Receiving end", [5]], ["Russia", "Reference model", []]
     ];
     cases.innerHTML = '<thead><tr><th>Case</th><th>Role</th><th>Pages</th></tr></thead><tbody>' + CASES.map(function (c) {
@@ -614,7 +622,7 @@
         e: "From the European Stability Initiative's 2012 report. It is the start of the project's period." },
       { q: "Which spyware led Poland to charge its former intelligence chiefs?",
         o: ["Predator", "Pegasus", "FinFisher", "Candiru"], a: 1,
-        e: "Israel's Pegasus. See page 02, Who buys the tools." },
+        e: "Israel's Pegasus. See page 01, Who buys the tools." },
       { q: "A TikTok influencer campaign featured in which country's 2024 election?",
         o: ["Poland", "Hungary", "Romania", "Moldova"], a: 2,
         e: "Romania, reported by Snoop and Euronews. See page 05, Who gets bought abroad." },
