@@ -692,3 +692,46 @@ p { margin: 0 0 1em; }
   #country-links .pg::before { content: "Pages"; font: 400 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); align-self: center; margin-right: 6px; }
   .clinks .lede { margin-bottom: 8px; }
 }
+
+/* ---------- the loop, redrawn: evidence grouped by page, labels always readable ---------- */
+.loop-tabs { display: flex; flex-wrap: wrap; gap: 0; margin: -8px 0 32px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.loop-tabs button { flex: 1 1 auto; background: none; border: 0; border-right: 1px solid var(--rule); color: var(--ink-2); font: 400 14px var(--sans); text-align: left; padding: 14px 16px 14px 0; cursor: pointer; display: flex; gap: 12px; align-items: baseline; position: relative; }
+.loop-tabs button:last-child { border-right: 0; }
+.loop-tabs button + button { padding-left: 16px; }
+.loop-tabs button b { font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+.loop-tabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; }
+.loop-tabs button:hover { color: var(--ink); }
+.loop-tabs button.lit { color: var(--ink); }
+.loop-tabs button.lit b { color: var(--red); }
+.loop-tabs button[aria-pressed="true"] { color: var(--ink); }
+.loop-tabs button[aria-pressed="true"] b { color: var(--red); }
+.loop-tabs button[aria-pressed="true"]::after { background: var(--red); }
+.loop svg { overflow: visible; }
+.loop .orbit { stroke: var(--rule); stroke-dasharray: 1 7; }
+.loop .edge { fill: none; transition: opacity .25s, stroke .2s; }
+.loop .edge.spoke { stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: none; opacity: .9; }
+.loop .edge.spoke.hot { stroke: var(--red); stroke-width: 1.6; opacity: 1; }
+.loop .edge.spoke.show { stroke: var(--ink-3); opacity: 1; }
+.loop .edge.spoke.dim { opacity: .18; }
+.loop .edge.xlink { stroke: var(--red); stroke-width: 1.3; stroke-dasharray: 4 5; opacity: 0; }
+.loop .edge.xlink.hot { opacity: .9; }
+.loop .edge.xlink.show { opacity: .45; stroke: var(--ink-3); }
+.loop .ev circle { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.2; }
+.loop .ev .evl { opacity: 1; fill: var(--ink-2); font: 400 16px var(--sans); letter-spacing: 0; text-transform: none; }
+.loop .ev.hov circle, .loop .ev:focus-visible circle { stroke: var(--ink); }
+.loop .ev.hov .evl, .loop .ev.lit .evl { fill: var(--ink); }
+.loop .ev.lit circle { stroke: var(--red); }
+.loop .ev.on circle { fill: var(--red); stroke: var(--red); }
+.loop .ev.on .evl { fill: var(--ink); font-weight: 500; }
+.loop .node .pl { font: 400 13px var(--mono); letter-spacing: .08em; }
+.loop .node.hov circle { stroke: var(--ink); }
+.loop .node.lit:not(.on) circle { stroke: var(--red); }
+.loop .dim, .loop .node.dim, .loop .ev.dim { opacity: .18; }
+.lg-l { border-top: 1px solid var(--rule-2) !important; }
+.lg-x { width: 18px; height: 0; border-top: 1px dashed var(--red); }
+@media (max-width: 700px) {
+  .loop-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px calc(-1 * var(--gut)) 20px; padding: 0 var(--gut); border-top: 0; }
+  .loop-tabs::-webkit-scrollbar { display: none; }
+  .loop-tabs button { flex: none; white-space: nowrap; padding: 12px 14px 12px 0; font-size: 13px; }
+  .loop-tabs button + button { padding-left: 14px; }
+}

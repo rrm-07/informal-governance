@@ -371,21 +371,36 @@
 
   var loopSvg = $("#loop-svg");
   if (loopSvg) {
-    var C = 300, R = 172, RE = 282, NR = 26, N = PAGES.length, svg = "";
+    var C = 300, R = 150, RE = 262, NR = 26, N = PAGES.length, svg = "";
     var PDEG = PAGES.map(function (_, i) { return 270 + i * 72; });
     function pt(deg, r) { var a = deg * Math.PI / 180; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; }
     function f1(n) { return n.toFixed(1); }
 
+    // Each piece of evidence sits in the sector of the first page it belongs to,
+    // so the diagram reads page by page; links to its other pages are drawn
+    // across the ring only when the evidence or that page is selected.
+    var groups = PAGES.map(function () { return []; });
+    EVIDENCE.forEach(function (e, ei) { groups[e.pages[0] - 1].push(ei); });
+    var EDEG = [];
+    groups.forEach(function (g, pi) {
+      var n = g.length, step = n > 1 ? Math.min(26, 52 / (n - 1)) : 0;
+      g.forEach(function (ei, k) { EDEG[ei] = PDEG[pi] + (k - (n - 1) / 2) * step; });
+    });
+
     svg += '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>';
     svg += '<circle class="orbit" cx="' + C + '" cy="' + C + '" r="' + RE + '"/>';
 
-    // evidence -> page links (curves bowed toward the centre)
+    // spokes (evidence to its own page) and cross-links (to its other pages)
     EVIDENCE.forEach(function (e, ei) {
-      var a = pt(e.deg, RE);
-      e.pages.forEach(function (pn) {
-        var b = pt(PDEG[pn - 1], R), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-        var cx = mx + (C - mx) * .35, cy = my + (C - my) * .35;
-        svg += '<path class="edge" data-e="' + ei + '" data-p="' + (pn - 1) + '" d="M' + f1(a[0]) + " " + f1(a[1]) + " Q" + f1(cx) + " " + f1(cy) + " " + f1(b[0]) + " " + f1(b[1]) + '"/>';
+      var a = pt(EDEG[ei], RE - 9);
+      e.pages.forEach(function (pn, k) {
+        var b = pt(PDEG[pn - 1], R + NR + 2);
+        if (k === 0) {
+          svg += '<line class="edge spoke" data-e="' + ei + '" data-p="' + (pn - 1) + '" x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) + '"/>';
+        } else {
+          var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, cx = mx + (C - mx) * .55, cy = my + (C - my) * .55;
+          svg += '<path class="edge xlink" data-e="' + ei + '" data-p="' + (pn - 1) + '" d="M' + f1(a[0]) + " " + f1(a[1]) + " Q" + f1(cx) + " " + f1(cy) + " " + f1(b[0]) + " " + f1(b[1]) + '"/>';
+        }
       });
     });
     // the loop itself
@@ -396,29 +411,43 @@
     }
     svg += '<text class="core1" x="' + C + '" y="' + (C + 14) + '"><tspan class="r">&#8644;</tspan></text>';
 
-    function label(x, y, deg, text, cls, big) {
-      var cos = Math.cos(deg * Math.PI / 180), sin = Math.sin(deg * Math.PI / 180);
-      var anchor = big || Math.abs(cos) < .25 ? "middle" : (cos > 0 ? "start" : "end");
+    // page labels sit inside the ring, on up to two lines
+    function label(x, y, text, cls) {
       var words = text.split(" "), lines = [text];
       if (text.length > 12) { var cut = Math.ceil(words.length / 2); lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")]; }
-      var lh = big ? 20 : 21, y0 = big ? y + 5 - (lines.length - 1) * lh / 2 : y + (sin < -.6 ? -(lines.length - 1) * lh : sin > .6 ? 10 : 4 - (lines.length - 1) * lh / 2);
-      return '<text class="' + cls + '" x="' + f1(x) + '" y="' + f1(y0) + '" text-anchor="' + anchor + '">' +
-        lines.map(function (s, k) { return '<tspan x="' + f1(x) + '" dy="' + (k ? lh : 0) + '">' + s + '</tspan>'; }).join("") + '</text>';
+      var lh = 20, y0 = y + 5 - (lines.length - 1) * lh / 2;
+      return '<text class="' + cls + '" x="' + f1(x) + '" y="' + f1(y0) + '" text-anchor="middle">' +
+        lines.map(function (t, k) { return '<tspan x="' + f1(x) + '" dy="' + (k ? lh : 0) + '">' + t + '</tspan>'; }).join("") + '</text>';
+    }
+    // evidence labels sit outside the ring, one line, pointing away from it
+    function elabel(deg, text) {
+      var cos = Math.cos(deg * Math.PI / 180), sin = Math.sin(deg * Math.PI / 180), p = pt(deg, RE + 18);
+      var anchor = Math.abs(cos) < .08 ? "middle" : cos > 0 ? "start" : "end";
+      var dy = sin < -.85 ? -2 : sin > .85 ? 14 : 5;
+      return '<text class="evl" x="' + f1(p[0]) + '" y="' + f1(p[1] + dy) + '" text-anchor="' + anchor + '">' + text + '</text>';
     }
     EVIDENCE.forEach(function (e, ei) {
-      var c = pt(e.deg, RE), l = pt(e.deg, RE + 20);
+      var c = pt(EDEG[ei], RE);
       svg += '<g class="ev" tabindex="0" role="button" data-e="' + ei + '" aria-label="' + e.name + '">' +
-        '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="9"/>' + label(l[0], l[1], e.deg, e.name, "evl") + '</g>';
+        '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="9"/>' + elabel(EDEG[ei], e.name) + '</g>';
     });
     PAGES.forEach(function (p, i) {
-      var c = pt(PDEG[i], R), l = pt(PDEG[i], R - 46 - Math.abs(Math.cos(PDEG[i] * Math.PI / 180)) * 40);
+      var c = pt(PDEG[i], R), l = pt(PDEG[i], R - 50 - Math.abs(Math.cos(PDEG[i] * Math.PI / 180)) * 30);
       svg += '<g class="node" tabindex="0" role="button" data-i="' + i + '" aria-label="Page ' + (i + 1) + ': ' + p.q + '">' +
         '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + NR + '"/>' +
         '<text class="num" x="' + f1(c[0]) + '" y="' + f1(c[1] + 6) + '" text-anchor="middle">' + pad(i + 1) + '</text>' +
-        label(l[0], l[1], PDEG[i] + 180, p.q, "pl", true) + '</g>';
+        label(l[0], l[1], p.q, "pl") + '</g>';
     });
     loopSvg.innerHTML = svg;
     if (window.matchMedia("(max-width: 700px)").matches) loopSvg.setAttribute("viewBox", "-10 -10 620 620");
+
+    // page tabs: the plainest way round the loop
+    var tabs = $("#loop-tabs");
+    if (tabs) {
+      tabs.innerHTML = PAGES.map(function (p, i) {
+        return '<button data-i="' + i + '" aria-pressed="false"><b>' + pad(i + 1) + '</b><span>' + p.q + '</span></button>';
+      }).join("");
+    }
 
     // country filter
     var COUNTRIES = ["Hungary", "Poland", "Serbia", "Azerbaijan", "EU", "Russia"], country = null;
@@ -466,6 +495,11 @@
         var i = +a.getAttribute("data-i");
         a.classList.toggle("hot", sel.t === "p" && i === sel.i);
       });
+      if (tabs) $$("button", tabs).forEach(function (b) {
+        var i = +b.getAttribute("data-i");
+        b.setAttribute("aria-pressed", sel.t === "p" && sel.i === i);
+        b.classList.toggle("lit", !!linkedP[i] && !(sel.t === "p" && sel.i === i));
+      });
     }
 
     function chip(t, i) {
@@ -508,7 +542,8 @@
 
     function bind(g, t, attr) {
       var i = +g.getAttribute(attr);
-      g.addEventListener("mouseenter", function () { auto = false; select(t, i); });
+      g.addEventListener("mouseenter", function () { g.classList.add("hov"); });
+      g.addEventListener("mouseleave", function () { g.classList.remove("hov"); });
       g.addEventListener("focus", function () { auto = false; select(t, i); });
       g.addEventListener("click", function () { auto = false; select(t, i); });
       g.addEventListener("keydown", function (e) {
@@ -518,6 +553,9 @@
     }
     $$(".node", loopSvg).forEach(function (g) { bind(g, "p", "data-i"); });
     $$(".ev", loopSvg).forEach(function (g) { bind(g, "e", "data-e"); });
+    if (tabs) $$("button", tabs).forEach(function (b) {
+      b.addEventListener("click", function () { auto = false; select("p", +b.getAttribute("data-i")); });
+    });
 
     $$("button", fl).forEach(function (b) {
       b.addEventListener("click", function () {
@@ -548,7 +586,7 @@
     }
 
     select("p", 0);
-    setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 5200);
+    setInterval(function () { if (auto && !document.hidden) select("p", (sel.t === "p" ? sel.i + 1 : 0) % N); }, 7000);
   }
 
   /* ---------- home: pinned scroll story ---------- */
