@@ -664,3 +664,31 @@ p { margin: 0 0 1em; }
 .sr-big.flip { animation: curflip .7s ease-out; }
 @keyframes curflip { 0% { opacity: .25; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
 .sr-big { transform-box: fill-box; transform-origin: center; }
+
+/* ---------- phones (touch, narrow): nothing here applies on a desktop ---------- */
+@media (hover: none) and (pointer: coarse) {
+  a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body::before { animation: none; }                 /* static grain: smoother scrolling on a phone */
+  .wrap { padding-left: max(var(--gut), env(safe-area-inset-left)); padding-right: max(var(--gut), env(safe-area-inset-right)); }
+  .site-foot { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .story-count { bottom: calc(24px + env(safe-area-inset-bottom)); right: max(var(--gut), env(safe-area-inset-right)); }
+  .hero-copy .cta a { padding: 6px 0; }             /* bigger tap targets */
+  .filters button { padding: 10px 0; }
+  .chip { padding: 8px 11px; }
+  .loop-steps button { padding: 8px 10px; }
+  .qopts button { min-height: 52px; }
+}
+@media (max-width: 700px) {
+  .feed .hud { font-size: 8.5px; letter-spacing: .08em; left: 8px; right: 8px; }
+  .feed .hud .r::before { content: "●"; margin-right: 3px; }
+  /* country links: one card per link instead of a four-column table */
+  #country-links thead { display: none; }
+  #country-links tr { display: block; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  #country-links td { display: block; padding: 0; border: 0; width: auto; }
+  #country-links td:first-child { font-size: 22px; margin-bottom: 6px; }
+  #country-links td.role { display: block; font-size: 10px; margin-bottom: 10px; }
+  #country-links .lt { font-size: 15px; max-width: none; }
+  #country-links .chips { margin-bottom: 12px; }
+  #country-links .pg::before { content: "Pages"; font: 400 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); align-self: center; margin-right: 6px; }
+  .clinks .lede { margin-bottom: 8px; }
+}
