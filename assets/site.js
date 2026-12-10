@@ -597,10 +597,22 @@
       dot.setAttribute("cx", (200 + Math.cos(ang) * RR).toFixed(1));
       dot.setAttribute("cy", (200 + Math.sin(ang) * RR).toFixed(1));
       nodes.forEach(function (n, k) { n.classList.toggle("lit", pos >= k + .6); n.classList.toggle("now", cur === k + 1); });
-      var label = cur === 0 ? "$" : cur === S - 1 ? "⇄" : pad(cur);
+      storyCur = cur;
+      var label = cur === 0 ? CUR[ci] : cur === S - 1 ? "⇄" : pad(cur);
       big.textContent = label;
       counter.textContent = pad(cur);
     }
+
+    // On the opening step the money in the centre of the ring changes currency,
+    // one at a time: the currencies of the cases, the EU and the reference model.
+    var CUR = ["$", "€", "Ft", "zł", "din", "₼", "₽", "£"], ci = 0, storyCur = 0;
+    if (!REDUCED) setInterval(function () {
+      if (storyCur !== 0 || document.hidden) return;
+      ci = (ci + 1) % CUR.length;
+      big.classList.remove("flip"); void big.getBBox();
+      big.textContent = CUR[ci];
+      big.classList.add("flip");
+    }, 900);
 
     // hero shrinks back into the console as the story starts
     var heroEl = $(".hero"), wallEl = $("#wall"), copy = $(".hero .hero-copy");
