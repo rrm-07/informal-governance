@@ -612,7 +612,7 @@
       big.classList.remove("flip"); void big.getBBox();
       big.textContent = CUR[ci];
       big.classList.add("flip");
-    }, 900);
+    }, 2200);
 
     // hero shrinks back into the console as the story starts
     var heroEl = $(".hero"), wallEl = $("#wall"), copy = $(".hero .hero-copy");
